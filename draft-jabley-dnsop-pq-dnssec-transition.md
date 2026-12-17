@@ -89,8 +89,8 @@ start well before anyone can say when that will be.
 
 Post-quantum signature algorithms have begun to be specified for
 DNSSEC. Examples include ML-DSA-44, algorithm 18
-{{?I-D.westerbaan-dnssec-mldsa}}, and SLH-DSA-MTL, algorithm 19
-{{?I-D.fregly-dnsop-slh-dsa-mtl-dnssec}}. Such algorithms differ from
+{{?I-D.westerbaan-dnssec-mldsa}}, and MTL-ML-DSA-44, algorithm 19
+{{?I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}}. Such algorithms differ from
 the traditional algorithms they are intended to replace in two ways
 that shape any transition:
 
@@ -126,11 +126,11 @@ not, provide.
 This document is about the deployment of post-quantum algorithms in
 DNSSEC. It is not about the choice of algorithm. Where the text needs
 an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
-(SLH-DSA-MTL); nothing in the plan depends on which post-quantum
+(MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
 algorithm, or algorithms, are eventually used, and more than one might
 be. The plan can accommodate algorithms that need their own protocol
-mechanisms, such as the option for retrieving full signatures defined
-in {{Section 6 of I-D.fregly-dnsop-slh-dsa-mtl-dnssec}}; those
+mechanisms, such as the deduplication of signed ladders described in
+{{Section 5.4 of I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}}; those
 mechanisms are a matter for the documents that specify the algorithms.
 
 This document specifies no protocol changes and makes no requirements

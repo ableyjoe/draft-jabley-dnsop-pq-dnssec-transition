@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>A Transition Plan for Post-Quantum DNSSEC</title>
+<meta content="Joe Abley" name="author">
+<meta content="
+       The cryptographic algorithms in common use with DNSSEC are expected
+to be vulnerable to a cryptographically relevant quantum computer.
+Post-quantum signature algorithms have been assigned codepoints for
+use with DNSSEC, but they have much larger keys or signatures, are not
+widely supported by validators, and cannot simply replace the
+algorithms in use today without leaving most validators unable to
+authenticate anything. This document describes a pragmatic,
+incremental plan for moving DNSSEC to post-quantum algorithms using
+mechanisms that exist or are being proposed separately: acceptance of
+new algorithms by registries, dual signing with selective inclusion
+of signatures in responses, an opt-in validation policy for resolvers
+that want post-quantum protection, and the eventual retirement of
+traditional algorithms. It is candid about what each phase does and
+does not protect against. The plan does not choose a post-quantum
+algorithm. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="dnssec" name="keyword">
+<meta content="post-quantum" name="keyword">
+<meta content="transition" name="keyword">
+<meta content="draft-jabley-dnsop-pq-dnssec-transition-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-jabley-dnsop-pq-dnssec-transition.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">PQ DNSSEC Transition Plan</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Abley</td>
+<td class="center">Expires 20 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">Domain Name System Operations</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-jabley-dnsop-pq-dnssec-transition-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-17" class="published">17 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Informational</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
+<dt class="label-authors">Author:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">J. Abley</div>
+<div class="org">Cloudflare</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">A Transition Plan for Post-Quantum DNSSEC</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">The cryptographic algorithms in common use with DNSSEC are expected
+to be vulnerable to a cryptographically relevant quantum computer.
+Post-quantum signature algorithms have been assigned codepoints for
+use with DNSSEC, but they have much larger keys or signatures, are not
+widely supported by validators, and cannot simply replace the
+algorithms in use today without leaving most validators unable to
+authenticate anything. This document describes a pragmatic,
+incremental plan for moving DNSSEC to post-quantum algorithms using
+mechanisms that exist or are being proposed separately: acceptance of
+new algorithms by registries, dual signing with selective inclusion
+of signatures in responses, an opt-in validation policy for resolvers
+that want post-quantum protection, and the eventual retirement of
+traditional algorithms. It is candid about what each phase does and
+does not protect against. The plan does not choose a post-quantum
+algorithm.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html">https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html</a></span>.
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/">https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Domain Name System Operations Working Group mailing list (<span><a href="mailto:dnsop@ietf.org">mailto:dnsop@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/dnsop/">https://mailarchive.ietf.org/arch/browse/dnsop/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/dnsop/">https://www.ietf.org/mailman/listinfo/dnsop/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/ableyjoe/draft-jabley-dnsop-pq-dnssec-transition">https://github.com/ableyjoe/draft-jabley-dnsop-pq-dnssec-transition</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-scope" class="internal xref">Scope</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-goals-and-constraints" class="internal xref">Goals and Constraints</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-phases-of-the-transition" class="internal xref">Phases of the Transition</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-phase-1-registries-accept-n" class="internal xref">Phase 1: Registries Accept New Algorithms</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-phase-2-dual-signing-with-s" class="internal xref">Phase 2: Dual Signing with Selective Inclusion</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-phase-3-validators-opt-in-t" class="internal xref">Phase 3: Validators Opt In to Post-Quantum Protection</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-phase-4-retirement-of-tradi" class="internal xref">Phase 4: Retirement of Traditional Algorithms</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-order-of-deployment-in-the-" class="internal xref">Order of Deployment in the Namespace</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-operational-considerations" class="internal xref">Operational Considerations</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-response-sizes-and-transpor" class="internal xref">Response Sizes and Transport</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-multi-signer-and-outsourced" class="internal xref">Multi-Signer and Outsourced Signing</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.3">
+                <p id="section-toc.1-1.6.2.3.1"><a href="#section-6.3" class="auto internal xref">6.3</a>.  <a href="#name-validator-configuration-opt" class="internal xref">Validator Configuration Options</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.4">
+                <p id="section-toc.1-1.6.2.4.1"><a href="#section-6.4" class="auto internal xref">6.4</a>.  <a href="#name-measurement" class="internal xref">Measurement</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
+                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
+                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-summary-of-phases" class="internal xref">Summary of Phases</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-relationship-to-other-work" class="internal xref">Relationship to Other Work</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="intro">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">The DNS Security Extensions (DNSSEC) are described in <span>[<a href="#RFC9364" class="cite xref">RFC9364</a>]</span>.
+The signature algorithms in common use with DNSSEC, RSA/SHA-256
+<span>[<a href="#RFC5702" class="cite xref">RFC5702</a>]</span> and ECDSA P-256 with SHA-256 <span>[<a href="#RFC6605" class="cite xref">RFC6605</a>]</span> among them, rely
+on the hardness of integer factorisation or of the elliptic curve
+discrete logarithm problem. A cryptographically relevant quantum
+computer would be able to recover private keys from the corresponding
+public keys, which are published in the DNS, and so to forge
+signatures that any validator would accept.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Signatures do not suffer from the "harvest now, decrypt later" problem
+that motivates urgency for key exchange: a signature forged in future
+does not compromise data validated today. The urgency for DNSSEC comes
+instead from the time it takes to change a system with as many
+independent participants as the DNS. Previous algorithm transitions in
+DNSSEC have taken many years. A transition that is to be complete
+before a cryptographically relevant quantum computer exists needs to
+start well before anyone can say when that will be. <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> reaches
+the same conclusion, and observes that the time available may not be
+set by progress in quantum computing alone.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Post-quantum signature algorithms have begun to be specified for
+DNSSEC. Examples include ML-DSA-44, algorithm 18
+<span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>, and MTL-ML-DSA-44, algorithm 19
+<span>[<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span>. Such algorithms differ from
+the traditional algorithms they are intended to replace in two ways
+that shape any transition:<a href="#section-1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-1-4.1">
+          <p id="section-1-4.1.1">Their keys or signatures, or both, are large. An ML-DSA-44 public
+key is 1312 octets and a signature is 2420 octets
+(Sections <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-3" class="relref">3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-4" class="relref">4</a> of <span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>), compared with
+64 octets for each in ECDSA P-256.<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-1-4.2">
+          <p id="section-1-4.2.1">Few validators support them. A validator that supports none of the
+algorithms in a zone's DS RRset treats the zone as unsigned
+(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>, <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>). A zone
+that replaced its traditional algorithm with a post-quantum algorithm
+today would lose DNSSEC protection for nearly every validator.<a href="#section-1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-1-5">The obvious consequence is that zones will need to be signed with both
+a traditional and a post-quantum algorithm for an extended period. The
+less obvious consequence is that dual signing, by itself, provides no
+protection against a quantum-capable attacker: validators accept any
+valid path to a trust anchor (<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>), and an
+attacker able to forge traditional signatures can remove the
+post-quantum ones (<span><a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-7.2" class="relref">Section 7.2</a> of [<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>).<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">This document describes a plan that accepts those constraints. It
+assembles mechanisms that are specified, or proposed, in other
+documents into a sequence of phases, each of which can be started
+without waiting for every participant in the DNS to act, and each of
+which leaves existing validators working as they do today. For each
+phase it describes what the phase requires and what it does, and does
+not, provide.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<div id="scope">
+<section id="section-1.1">
+        <h3 id="name-scope">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-scope" class="section-name selfRef">Scope</a>
+        </h3>
+<p id="section-1.1-1">This document is about the deployment of post-quantum algorithms in
+DNSSEC. It is not about the choice of algorithm. Where the text needs
+an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
+(MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
+algorithm, or algorithms, are eventually used, and more than one might
+be. Whether a second post-quantum algorithm with a different
+mathematical basis is needed as a fallback (<span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span>, Action 3) is
+also a question for other work. The plan can accommodate algorithms that need their own protocol
+mechanisms, such as the deduplication of signed ladders described in
+<span><a href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07#section-5.4" class="relref">Section 5.4</a> of [<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span>; those
+mechanisms are a matter for the documents that specify the algorithms.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">This document specifies no protocol changes and makes no requirements
+of its own. Where requirements exist, they are in the documents cited.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="conventions-and-definitions">
+<section id="section-2">
+      <h2 id="name-conventions-and-definitions">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-conventions-and-definitions" class="section-name selfRef">Conventions and Definitions</a>
+      </h2>
+<p id="section-2-1">This document uses DNS terminology defined in <span>[<a href="#RFC9499" class="cite xref">RFC9499</a>]</span>.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-2">
+        <dt id="section-2-2.1">Post-quantum algorithm:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.2">
+          <p id="section-2-2.2.1">A DNSSEC algorithm that is intended to be secure against an attacker
+with a cryptographically relevant quantum computer, as well as one
+with only classical computers. This is the "post-quantum asymmetric
+cryptographic algorithm" of <span><a href="https://rfc-editor.org/rfc/rfc9794#section-2" class="relref">Section 2</a> of [<a href="#RFC9794" class="cite xref">RFC9794</a>]</span>.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.3">Traditional algorithm:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.4">
+          <p id="section-2-2.4.1">A DNSSEC algorithm whose security depends on integer factorisation,
+finite field or elliptic curve discrete logarithms, or related
+problems, such as RSA, ECDSA and EdDSA. This is the "traditional
+asymmetric cryptographic algorithm" of <span><a href="https://rfc-editor.org/rfc/rfc9794#section-2" class="relref">Section 2</a> of [<a href="#RFC9794" class="cite xref">RFC9794</a>]</span>.<a href="#section-2-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-2-3"><span>[<a href="#RFC9794" class="cite xref">RFC9794</a>]</span> notes other terms in use for the same distinction:
+"quantum-resistant" or "quantum-safe" for post-quantum algorithms,
+and "classical" or "conventional" for traditional ones. This document
+uses only "post-quantum" and "traditional".<a href="#section-2-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-4">
+        <dt id="section-2-4.1">Stream transport:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-4.2">
+          <p id="section-2-4.2.1">DNS over TCP <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>, DNS over TLS <span>[<a href="#RFC7858" class="cite xref">RFC7858</a>]</span>, DNS over HTTPS
+<span>[<a href="#RFC8484" class="cite xref">RFC8484</a>]</span>, DNS over QUIC <span>[<a href="#RFC9250" class="cite xref">RFC9250</a>]</span>, or any other transport for
+DNS messages other than UDP.<a href="#section-2-4.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-4.3">Post-quantum chain of trust:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-4.4">
+          <p id="section-2-4.4.1">For a given name, a chain of trust from a trust anchor to the zone
+containing that name in which the trust anchor and every DS RRset
+include a post-quantum algorithm, and every zone in the chain is
+signed with that algorithm.<a href="#section-2-4.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="goals">
+<section id="section-3">
+      <h2 id="name-goals-and-constraints">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-goals-and-constraints" class="section-name selfRef">Goals and Constraints</a>
+      </h2>
+<p id="section-3-1">The plan in <a href="#phases" class="auto internal xref">Section 4</a> is designed around the following goals.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-3-2">
+        <dt id="section-3-2.1">No flag day:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.2">
+          <p id="section-3-2.2.1">Each phase can be undertaken by the participants it concerns
+(registries, zone operators, authoritative server operators,
+resolver operators and implementers) independently, and at their own
+pace.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.3">No collateral damage:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.4">
+          <p id="section-3-2.4.1">Validators that do not support post-quantum algorithms, or that do
+not choose to rely on them, continue to validate every zone exactly
+as they do today, with the same results. No zone becomes bogus or
+insecure for such a validator as a side effect of the plan, until
+the final phase.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.5">Protection for those who want it:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.6">
+          <p id="section-3-2.6.1">A resolver operator that wants protection against a quantum-capable
+attacker, and is prepared to accept its costs, can obtain it for
+names with a post-quantum chain of trust, without waiting for
+anybody else.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.7">Bounded response sizes:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.8">
+          <p id="section-3-2.8.1">Post-quantum signatures are not sent over UDP to resolvers that
+cannot use them and cannot receive large responses.<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.9">Stream transports first:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.10">
+          <p id="section-3-2.10.1">Complete DNSSEC responses are always available over stream
+transports, and resolvers that want post-quantum protection use
+them. UDP is treated as best-effort support for older resolvers,
+not as the path on which the transition depends (<a href="#transport" class="auto internal xref">Section 6.1</a>).<a href="#section-3-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-3-2.11">Algorithm neutrality:</dt>
+        <dd style="margin-left: 1.5em" id="section-3-2.12">
+          <p id="section-3-2.12.1">No phase depends on a particular post-quantum algorithm
+(<a href="#scope" class="auto internal xref">Section 1.1</a>).<a href="#section-3-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="phases">
+<section id="section-4">
+      <h2 id="name-phases-of-the-transition">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-phases-of-the-transition" class="section-name selfRef">Phases of the Transition</a>
+      </h2>
+<p id="section-4-1">The phases below are described in the order in which they are expected
+to begin. They overlap: later phases can start for some zones and
+resolvers while earlier phases are still under way elsewhere. Only the
+last phase depends on the others being substantially complete.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2">Before any of them, a post-quantum algorithm needs a codepoint in
+<span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span>, and implementations in signing software and in at
+least some validators. That work is outside this plan.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<div id="phase1">
+<section id="section-4.1">
+        <h3 id="name-phase-1-registries-accept-n">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-phase-1-registries-accept-n" class="section-name selfRef">Phase 1: Registries Accept New Algorithms</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-4.1-1">
+          <dt id="section-4.1-1.1">Action:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.1-1.2">
+            <p id="section-4.1-1.2.1">Registries and registrars accept DS records for post-quantum
+algorithms through the Extensible Provisioning Protocol (EPP)
+<span>[<a href="#RFC5910" class="cite xref">RFC5910</a>]</span>, following
+<span>[<a href="#I-D.jabley-regext-allowable-dnssec-parameters" class="cite xref">I-D.jabley-regext-allowable-dnssec-parameters</a>]</span>.<a href="#section-4.1-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.1-2">A child zone cannot signal a post-quantum algorithm to validators
+until its parent publishes a DS record for it. Many registries and
+registrars restrict the algorithms they accept, and those restrictions
+are inconsistent and often unpublished <span>[<a href="#DNSOPS-THREAD" class="cite xref">DNSOPS-THREAD</a>]</span>. A DNS operator that signs
+zones under many top-level domains cannot plan a transition without
+knowing that its DS records will be accepted.
+<span>[<a href="#I-D.jabley-regext-allowable-dnssec-parameters" class="cite xref">I-D.jabley-regext-allowable-dnssec-parameters</a>]</span> recommends that a
+registry accept any algorithm in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> that it can store and
+publish without implementing anything new. A DS record for a new
+algorithm that uses an existing digest type, such as SHA-256, is such
+a value, so no registry software needs to understand the post-quantum
+algorithm itself. <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Recommendation 1) recommends that ICANN
+work with generic top-level domain registries and registrars to the
+same end.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">Automated DS maintenance using CDS and CDNSKEY <span>[<a href="#RFC7344" class="cite xref">RFC7344</a>]</span> is
+subject to acceptance checks in <span>[<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> that a newly assigned
+algorithm does not meet on its own. A DS RRset that adds a
+post-quantum algorithm alongside a traditional one passes them; one
+containing only post-quantum algorithms, as in <a href="#phase4" class="auto internal xref">Section 4.4</a>, does not
+until the algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> changes. Those checks
+need not be applied to DS data provisioned manually, for example
+through the EPP DS data interface, as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02#section-5.5.2" class="relref">Section 5.5.2</a> of [<a href="#I-D.jabley-regext-allowable-dnssec-parameters" class="cite xref">I-D.jabley-regext-allowable-dnssec-parameters</a>]</span>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.1-4">
+          <dt id="section-4.1-4.1">What it provides:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.1-4.2">
+            <p id="section-4.1-4.2.1">The ability for any zone to take part in the later phases, without
+negotiating with each registry separately.<a href="#section-4.1-4.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.1-4.3">What it does not provide:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.1-4.4">
+            <p id="section-4.1-4.4.1">Any protection, by itself.<a href="#section-4.1-4.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="phase2">
+<section id="section-4.2">
+        <h3 id="name-phase-2-dual-signing-with-s">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-phase-2-dual-signing-with-s" class="section-name selfRef">Phase 2: Dual Signing with Selective Inclusion</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-4.2-1">
+          <dt id="section-4.2-1.1">Action:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.2-1.2">
+            <p id="section-4.2-1.2.1">Zone operators add a post-quantum algorithm to their zones alongside
+the traditional algorithm, and publish DS records for both. Operators
+of authoritative servers omit post-quantum signatures from UDP
+responses to resolvers that cannot receive them, following
+<span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span>.<a href="#section-4.2-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.2-2">Adding an algorithm to a zone is an algorithm rollover that stops
+before the old algorithm is removed. The procedure and timing
+considerations in <span><a href="https://rfc-editor.org/rfc/rfc6781#section-4.1.4" class="relref">Section 4.1.4</a> of [<a href="#RFC6781" class="cite xref">RFC6781</a>]</span> apply: signatures
+with the new algorithm are published first, then the DNSKEY, then the
+DS. The zone remains signed with every algorithm in its DNSKEY RRset,
+as <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span> requires.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+<p id="section-4.2-3">A dual-signed zone produces responses that are larger than today's by
+roughly the size of one post-quantum signature per RRset, and by
+several such signatures for negative responses. Most validators cannot
+use those signatures, and many resolvers, and the networks they sit
+behind, do not reliably receive large responses over UDP
+<span>[<a href="#RFC9715" class="cite xref">RFC9715</a>]</span>. <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> allows an
+authoritative server to omit signatures from UDP responses, provided
+that each RRset keeps a signature from an algorithm that every
+conforming validator implements and that appears in the zone's DS
+RRset. In this phase that means the post-quantum signatures can be
+omitted and the traditional ones cannot. Responses sent over a stream
+transport always carry every signature.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.2-4">The parent zones matter as much as the children. A DS RRset is signed
+by the parent, so a child's post-quantum DS record is only as
+trustworthy as the parent's signature over it (<a href="#order" class="auto internal xref">Section 5</a>). Top-level
+domain registries and the root zone operators need to dual-sign their
+own zones for any child zone to have a post-quantum chain of trust.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.2-5">
+          <dt id="section-4.2-5.1">What it provides:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.2-5.2">
+            <p id="section-4.2-5.2.1">Operational experience with post-quantum keys and signatures in
+signers, authoritative servers, zone distribution and provisioning
+systems; the post-quantum half of the post-quantum chain of trust
+that <a href="#phase3" class="auto internal xref">Section 4.3</a> depends on; and a population of signed data on which
+validator implementations can be tested.<a href="#section-4.2-5.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.2-5.3">What it does not provide:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.2-5.4">
+            <p id="section-4.2-5.4.1">Any protection against a quantum-capable attacker. Every validator
+still accepts the traditional signatures
+(<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>), and an attacker able to forge them
+can remove the post-quantum signatures, as an authoritative server
+following <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> might do anyway.<a href="#section-4.2-5.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="phase3">
+<section id="section-4.3">
+        <h3 id="name-phase-3-validators-opt-in-t">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-phase-3-validators-opt-in-t" class="section-name selfRef">Phase 3: Validators Opt In to Post-Quantum Protection</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-4.3-1">
+          <dt id="section-4.3-1.1">Action:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.3-1.2">
+            <p id="section-4.3-1.2.1">Resolver operators who want protection against a quantum-capable
+attacker enable a local validation policy that requires a
+post-quantum signature for zones whose DS RRset, or trust anchor,
+includes a post-quantum algorithm that the validator supports,
+following <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>.
+Such resolvers query authoritative servers for those zones over a
+stream transport, encrypted where available <span>[<a href="#RFC9539" class="cite xref">RFC9539</a>]</span>.<a href="#section-4.3-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.3-2">The policy departs from the guidance in Sections <a href="https://rfc-editor.org/rfc/rfc6840#section-5.4" class="relref">5.4</a> and <a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">5.11</a> of <span>[<a href="#RFC6840" class="cite xref">RFC6840</a>]</span> that a validator accept any single valid path. That is the
+point of it. Keying the policy on the authenticated DS RRset, rather
+than on the signatures present in a response, means that the absence
+of a post-quantum signature is detected rather than silently accepted
+(<span><a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-7.2" class="relref">Section 7.2</a> of [<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>).<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">The policy is described as local policy, not specified as a change to
+the validation rules in <span>[<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>, although <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Action 2)
+asks the IETF for such a specification. It is too early to know which
+post-quantum algorithms will succeed, or whether zones at the end of
+the transition will be signed with one algorithm or with several; a
+zone signed with two post-quantum algorithms is exposed to the same
+downgrade between them if one is broken. The policy is an interim
+measure, to provide operational experience on which a general approach
+to algorithm downgrade can later be based. During the transition,
+exposure to downgrade is one more consequence of continuing to rely on
+traditional algorithms, which the plan as a whole is intended to end.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-4">A resolver applying the policy needs every post-quantum signature,
+and will not get them in UDP responses from servers that omit them
+under <a href="#phase2" class="auto internal xref">Section 4.2</a>. It obtains them over a stream transport, either by
+default for zones whose DS RRset includes a post-quantum algorithm, or
+by retrying a query on receiving the Extended DNS Error defined in
+<span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span>. This shifts some load from UDP
+to TCP at the authoritative servers for dual-signed zones, in
+proportion to the number of resolvers that opt in.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
+<p id="section-4.3-5">A resolver that applies the policy and returns SERVFAIL because of
+it can say so using the Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span> defined in
+<span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, so that a failure
+caused by the policy can be distinguished from one that would have
+occurred anyway.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.3-6">
+          <dt id="section-4.3-6.1">What it provides:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.3-6.2">
+            <p id="section-4.3-6.2.1">Protection against forged traditional signatures, for clients of
+resolvers that apply the policy, for names that have a post-quantum
+chain of trust.<a href="#section-4.3-6.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.3-6.3">What it does not provide:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.3-6.4">
+            <p id="section-4.3-6.4.1">Protection for names without a post-quantum chain of trust. If any
+zone in the chain, from the trust anchor down, is signed only with
+traditional algorithms, an attacker able to forge its signatures can
+forge a DS RRset for the zone below that omits the post-quantum
+algorithm, and the policy never applies. While the root zone and a
+top-level domain are signed only with traditional algorithms, this
+phase protects nothing beneath them, however carefully the zones
+below are signed. Nor does it protect clients of resolvers that do
+not apply the policy.<a href="#section-4.3-6.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="phase4">
+<section id="section-4.4">
+        <h3 id="name-phase-4-retirement-of-tradi">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-phase-4-retirement-of-tradi" class="section-name selfRef">Phase 4: Retirement of Traditional Algorithms</a>
+        </h3>
+<span class="break"></span><dl class="dlParallel" id="section-4.4-1">
+          <dt id="section-4.4-1.1">Action:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.4-1.2">
+            <p id="section-4.4-1.2.1">Zone operators remove traditional algorithms from their DS RRsets and
+then from their zones, completing the algorithm rollover begun in
+<a href="#phase2" class="auto internal xref">Section 4.2</a>.<a href="#section-4.4-1.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+<p id="section-4.4-2">Once a zone's DS RRset contains only post-quantum algorithms, every
+validator that supports one of them gets post-quantum protection for
+the zone, whether or not it applies the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a>, and the
+downgrade described in <a href="#phase2" class="auto internal xref">Section 4.2</a> is no longer possible. Responses
+become smaller than in the dual-signed phases, though larger than
+today's, and many will not fit in UDP; resolvers that cannot use a
+stream transport for them will not get them (<a href="#transport" class="auto internal xref">Section 6.1</a>).<a href="#section-4.4-2" class="pilcrow">¶</a></p>
+<p id="section-4.4-3">The cost is borne by validators that do not support any of the
+remaining algorithms, which will treat the zone as unsigned
+(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>). This phase is therefore appropriate for
+a zone only when that cost is acceptable to its operator, which in
+practice means when support for the post-quantum algorithm among
+validators is comparable to support for the traditional algorithm it
+replaces. Such support is slow to arrive: in 2026, 85% of validating
+resolvers measured in <span>[<a href="#INFER" class="cite xref">INFER</a>]</span> supported Ed25519, standardised for
+DNSSEC in 2017 <span>[<a href="#RFC8080" class="cite xref">RFC8080</a>]</span>, and 22% supported Ed448.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<p id="section-4.4-4">Some preconditions are not under the zone operator's control:<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4.4-5.1">
+            <p id="section-4.4-5.1.1">For DS automation to continue to work, the post-quantum algorithm's
+"Use for DNSSEC Validation" value in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> needs to reach
+the level that <span><a href="https://rfc-editor.org/rfc/rfc10026#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> looks for (<a href="#phase1" class="auto internal xref">Section 4.1</a>).<a href="#section-4.4-5.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-4.4-5.2">
+            <p id="section-4.4-5.2.1">For <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> to remain useful, for
+example to omit traditional signatures during the rollover, the
+post-quantum algorithm's "Implement for DNSSEC Validation" value
+needs to reach the highest level, so that every conforming validator
+implements it.<a href="#section-4.4-5.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-4.4-6">Either change requires Standards Action (<span><a href="https://rfc-editor.org/rfc/rfc9904#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9904" class="cite xref">RFC9904</a>]</span>).<a href="#section-4.4-6" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4.4-7">
+          <dt id="section-4.4-7.1">What it provides:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.4-7.2">
+            <p id="section-4.4-7.2.1">Protection against a quantum-capable attacker for every validator
+that supports the remaining algorithm, for names with a post-quantum
+chain of trust.<a href="#section-4.4-7.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-4.4-7.3">What it does not provide:</dt>
+          <dd style="margin-left: 1.5em" id="section-4.4-7.4">
+            <p id="section-4.4-7.4.1">Any validation at all for validators that do not support the
+remaining algorithm.<a href="#section-4.4-7.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="order">
+<section id="section-5">
+      <h2 id="name-order-of-deployment-in-the-">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-order-of-deployment-in-the-" class="section-name selfRef">Order of Deployment in the Namespace</a>
+      </h2>
+<p id="section-5-1">Deployment experience, and the phases that provide it, can start
+anywhere in the namespace. Protection cannot. A validator's
+post-quantum protection for a name depends on every zone between its
+trust anchor and that name, and so it arrives from the top down.
+<span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> identifies the keys of the root zone and of top-level
+domains as the most valuable targets for an attacker, which is a
+further reason to start there.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">For the root zone, the trust anchors published by IANA
+<span>[<a href="#RFC9718" class="cite xref">RFC9718</a>]</span> would need to include a post-quantum key, and validators
+would need to be configured with it, for example using automated
+trust anchor updates <span>[<a href="#RFC5011" class="cite xref">RFC5011</a>]</span>. The procedures for doing so, and
+the timing of any change to the root zone's algorithms, are outside
+the scope of this document: they belong to IANA as operator of the
+root zone's key-signing key, with the consultation that has preceded
+previous changes to that key, and <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> notes ICANN's role in
+them. Until that happens, a validator applying
+the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> can obtain protection only below a trust
+anchor configured locally for some other zone, which is rarely
+practical.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">The participants whose actions unlock protection for the most names
+are therefore the root zone operators and the operators of top-level
+domains, and the most useful early deployments of <a href="#phase2" class="auto internal xref">Section 4.2</a> are in
+those zones. Phase 1 matters to them too: a top-level domain registry
+that cannot publish a DS record for a post-quantum algorithm in its
+own zone cannot pass protection on to its children, and one that
+cannot accept such records from its registrars has nothing to pass on.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">This ordering does not mean that zones lower in the tree have to
+wait. Zone operators that start <a href="#phase2" class="auto internal xref">Section 4.2</a> early accumulate
+experience, find implementation problems while they are cheap to fix,
+and will already have post-quantum DS records in place when their
+parents are ready.<a href="#section-5-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="operational-considerations">
+<section id="section-6">
+      <h2 id="name-operational-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
+      </h2>
+<div id="transport">
+<section id="section-6.1">
+        <h3 id="name-response-sizes-and-transpor">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-response-sizes-and-transpor" class="section-name selfRef">Response Sizes and Transport</a>
+        </h3>
+<p id="section-6.1-1">This plan treats stream transports as the path on which DNSSEC with
+post-quantum algorithms depends, and UDP as best-effort support for
+resolvers that have not moved to them. Dual-signed responses often
+exceed what can be carried reliably over UDP, and responses from zones
+signed only with post-quantum algorithms often will too. Resolvers that
+want post-quantum protection use stream transports anyway
+(<a href="#phase3" class="auto internal xref">Section 4.3</a>), and encrypted transport between resolvers and
+authoritative servers <span>[<a href="#RFC9539" class="cite xref">RFC9539</a>]</span> adds confidentiality on the same
+path. <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Action 1) similarly encourages support for large
+responses over TCP and other transports, and observes that a move
+away from UDP would also reduce the attack traffic that UDP attracts.
+Omitting signatures from UDP responses (<a href="#phase2" class="auto internal xref">Section 4.2</a>) is a concession to
+resolvers that still depend on UDP during the transition, not a
+reason to keep depending on it.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2">Dual signing increases the size of zones in memory, of zone
+transfers, and of responses. <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span>
+limits the effect on UDP responses to resolvers that cannot receive
+them, but cannot reduce the size of the DNSKEY RRset, which includes
+the post-quantum public keys and is always signed as a whole.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">Resolvers that opt in to <a href="#phase3" class="auto internal xref">Section 4.3</a> send more queries over stream
+transports. Operators of authoritative servers for dual-signed zones
+should expect TCP traffic to grow as such resolvers become more
+common, and to provision for it <span>[<a href="#RFC7766" class="cite xref">RFC7766</a>]</span>.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="multi-signer-and-outsourced-signing">
+<section id="section-6.2">
+        <h3 id="name-multi-signer-and-outsourced">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-multi-signer-and-outsourced" class="section-name selfRef">Multi-Signer and Outsourced Signing</a>
+        </h3>
+<p id="section-6.2-1">Where a zone is served by more than one provider, each signing
+independently <span>[<a href="#RFC8901" class="cite xref">RFC8901</a>]</span>, every provider needs to support the
+post-quantum algorithm before it can be added to the zone. Where
+signing is outsourced, the zone operator may not be able to choose
+when its zone enters <a href="#phase2" class="auto internal xref">Section 4.2</a>.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="validator-configuration-options">
+<section id="section-6.3">
+        <h3 id="name-validator-configuration-opt">
+<a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-validator-configuration-opt" class="section-name selfRef">Validator Configuration Options</a>
+        </h3>
+<p id="section-6.3-1">Some validators offer an option to require that every RRset be
+signed with every algorithm in a zone's DS RRset, such as the
+"harden-algo-downgrade" option of Unbound <span>[<a href="#UNBOUND-CONF" class="cite xref">UNBOUND-CONF</a>]</span>, which is
+off by default. That option is not
+the policy described in <a href="#phase3" class="auto internal xref">Section 4.3</a>: it applies to every algorithm,
+not only to post-quantum ones, and it treats responses from which
+signatures were omitted under <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> as
+bogus. <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-selective-rrsig-00#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> describes
+how implementations offering such an option can avoid that.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="measurement">
+<section id="section-6.4">
+        <h3 id="name-measurement">
+<a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-measurement" class="section-name selfRef">Measurement</a>
+        </h3>
+<p id="section-6.4-1">Decisions about when a zone can move to <a href="#phase4" class="auto internal xref">Section 4.4</a>, and about when an
+algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> should change, depend on
+knowing how many validators support the algorithm. The Extended DNS
+Errors defined in <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> and
+<span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, and the rate at
+which resolvers retry queries over stream transports, give operators
+of authoritative servers and resolvers some indication of the
+progress of <a href="#phase3" class="auto internal xref">Section 4.3</a>. They only show resolvers that have already
+opted in, however, and say little about the validators that
+<a href="#phase4" class="auto internal xref">Section 4.4</a> would leave without validation. Deciding when to move to
+<a href="#phase4" class="auto internal xref">Section 4.4</a> needs measurement of the whole population of validators,
+for example with test zones signed only with the post-quantum
+algorithm, as in <span>[<a href="#INFER" class="cite xref">INFER</a>]</span>, and of the ability of the DNS to carry
+large responses, which <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Action 5) asks the community to
+develop. Such measurement is outside the scope of this document.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="security-considerations">
+<section id="section-7">
+      <h2 id="name-security-considerations">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-7-1">The protection that each phase provides is described in <a href="#phases" class="auto internal xref">Section 4</a>.
+In summary:<a href="#section-7-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-2.1">
+          <p id="section-7-2.1.1">Phases 1 and 2 provide no protection against a quantum-capable
+attacker. Their value is in preparing for phases 3 and 4.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.2">
+          <p id="section-7-2.2.1">Phase 3 protects only clients of validators that apply the policy
+in <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, and only for
+names with a post-quantum chain of trust. While the zones above a
+name, including the root zone, are signed only with traditional
+algorithms, it protects nothing below them.<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-7-2.3">
+          <p id="section-7-2.3.1">Phase 4 removes the downgrade for every validator that supports the
+remaining algorithm, at the cost of leaving validators that do not
+support it without validation for the zone.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-7-3">The policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> protects only because it is keyed on the
+authenticated DS RRset or trust anchor; a policy triggered by the
+signatures present in a response can be defeated by removing them
+(<a href="#phase3" class="auto internal xref">Section 4.3</a>).<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">Protection against downgrade is for validators that choose it, and
+they obtain every signature over a stream transport. Validators that
+rely on UDP, and that may receive responses from which post-quantum
+signatures were omitted, accept traditional signatures in any case,
+and lose nothing they would otherwise have had.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">A validator applying the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> is exposed to the costs
+listed in <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>, including the possibility that
+an attacker able to modify responses can insert invalid post-quantum
+signatures and cause authentic data to be treated as bogus.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">Traditional public keys are published in the DNS, so an attacker who
+obtains a cryptographically relevant quantum computer does not need to
+have collected anything in advance. From that moment, such an attacker
+could recover the private keys of any zone that still has a traditional
+algorithm in its DS RRset, and forge data in that zone and below it,
+as seen by any validator that does not apply the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a>.
+Only removing the traditional algorithm from the DS RRset (<a href="#phase4" class="auto internal xref">Section 4.4</a>),
+or the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> for the validators that apply it, closes
+that exposure. The value of this plan is limited by how much of it is
+in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana-considerations">
+<section id="section-8">
+      <h2 id="name-iana-considerations">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-8-1">This document has no IANA actions.<a href="#section-8-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-9">
+      <h2 id="name-references">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-9.1">
+        <h3 id="name-normative-references">
+<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="DNSKEY-IANA">[DNSKEY-IANA]</dt>
+        <dd>
+<span class="refAuthor">IANA</span>, <span class="refTitle">"DNS Security Algorithm Numbers"</span>, <span>n.d.</span>, <span>&lt;<a href="https://www.iana.org/assignments/dns-sec-alg-numbers">https://www.iana.org/assignments/dns-sec-alg-numbers</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4035">[RFC4035]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Austein, R.</span>, <span class="refAuthor">Larson, M.</span>, <span class="refAuthor">Massey, D.</span>, and <span class="refAuthor">S. Rose</span>, <span class="refTitle">"Protocol Modifications for the DNS Security Extensions"</span>, <span class="seriesInfo">RFC 4035</span>, <span class="seriesInfo">DOI 10.17487/RFC4035</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4035">https://www.rfc-editor.org/rfc/rfc4035</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6840">[RFC6840]</dt>
+        <dd>
+<span class="refAuthor">Weiler, S., Ed.</span> and <span class="refAuthor">D. Blacka, Ed.</span>, <span class="refTitle">"Clarifications and Implementation Notes for DNS Security (DNSSEC)"</span>, <span class="seriesInfo">RFC 6840</span>, <span class="seriesInfo">DOI 10.17487/RFC6840</span>, <time datetime="2013-02" class="refDate">February 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6840">https://www.rfc-editor.org/rfc/rfc6840</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9364">[RFC9364]</dt>
+        <dd>
+<span class="refAuthor">Hoffman, P.</span>, <span class="refTitle">"DNS Security Extensions (DNSSEC)"</span>, <span class="seriesInfo">BCP 237</span>, <span class="seriesInfo">RFC 9364</span>, <span class="seriesInfo">DOI 10.17487/RFC9364</span>, <time datetime="2023-02" class="refDate">February 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9364">https://www.rfc-editor.org/rfc/rfc9364</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9499">[RFC9499]</dt>
+        <dd>
+<span class="refAuthor">Hoffman, P.</span> and <span class="refAuthor">K. Fujiwara</span>, <span class="refTitle">"DNS Terminology"</span>, <span class="seriesInfo">BCP 219</span>, <span class="seriesInfo">RFC 9499</span>, <span class="seriesInfo">DOI 10.17487/RFC9499</span>, <time datetime="2024-03" class="refDate">March 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9499">https://www.rfc-editor.org/rfc/rfc9499</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9904">[RFC9904]</dt>
+      <dd>
+<span class="refAuthor">Hardaker, W.</span> and <span class="refAuthor">W. Kumari</span>, <span class="refTitle">"DNSSEC Cryptographic Algorithm Recommendation Update Process"</span>, <span class="seriesInfo">RFC 9904</span>, <span class="seriesInfo">DOI 10.17487/RFC9904</span>, <time datetime="2025-11" class="refDate">November 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9904">https://www.rfc-editor.org/rfc/rfc9904</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-9.2">
+        <h3 id="name-informative-references">
+<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="DNSOPS-THREAD">[DNSOPS-THREAD]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Question about DNSSEC Algorithm Support in Domain Registries, Registrars"</span>, <span class="refContent">message to the dns-operations mailing list</span>, <time datetime="2026-10-19" class="refDate">19 October 2026</time>, <span>&lt;<a href="https://lists.dns-oarc.net/pipermail/dns-operations/2026-October/023189.html">https://lists.dns-oarc.net/pipermail/dns-operations/2026-October/023189.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-dnsop-multi-alg-rules">[I-D.ietf-dnsop-multi-alg-rules]</dt>
+        <dd>
+<span class="refAuthor">Huque, S.</span>, <span class="refAuthor">Thomassen, P.</span>, <span class="refAuthor">Dukhovni, V.</span>, <span class="refAuthor">Wessels, D.</span>, and <span class="refAuthor">C. Elmerot</span>, <span class="refTitle">"Multiple Algorithm Rules in DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-dnsop-multi-alg-rules-00</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-multi-alg-rules-00">https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-multi-alg-rules-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.jabley-dnsop-local-signing-algorithm-policy">[I-D.jabley-dnsop-local-signing-algorithm-policy]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-local-signing-algorithm-policy-01</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.jabley-dnsop-selective-rrsig">[I-D.jabley-dnsop-selective-rrsig]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Selective Inclusion of DNSSEC Signatures in Authoritative Responses"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-selective-rrsig-00</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-selective-rrsig-00">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-selective-rrsig-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.jabley-regext-allowable-dnssec-parameters">[I-D.jabley-regext-allowable-dnssec-parameters]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Acceptance of DNSSEC Parameters in EPP"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-regext-allowable-dnssec-parameters-02</span>, <time datetime="2026-12-16" class="refDate">16 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02">https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.kaizer-dnsop-ml-dsa-mtl-dnssec">[I-D.kaizer-dnsop-ml-dsa-mtl-dnssec]</dt>
+        <dd>
+<span class="refAuthor">Kaizer, A.</span>, <span class="refAuthor">Harvey, J.</span>, <span class="refAuthor">Kaliski, B.</span>, and <span class="refAuthor">S. Sheth</span>, <span class="refTitle">"Module-Lattice-Based Signatures with Merkle Tree Ladders (MTL-ML-DSA) for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07</span>, <time datetime="2026-12-16" class="refDate">16 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07">https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.westerbaan-dnssec-mldsa">[I-D.westerbaan-dnssec-mldsa]</dt>
+        <dd>
+<span class="refAuthor">Westerbaan, B.</span> and <span class="refAuthor">S. Schmieg</span>, <span class="refTitle">"Module-Lattice Digital Signature Algorithm for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-westerbaan-dnssec-mldsa-04</span>, <time datetime="2026-08-11" class="refDate">11 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04">https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="INFER">[INFER]</dt>
+        <dd>
+<span class="refAuthor">Schmid, S.</span>, <span class="refAuthor">Schulmann, H.</span>, <span class="refAuthor">Vanerio, J.</span>, and <span class="refAuthor">M. Waidner</span>, <span class="refTitle">"Infer, Don't Negotiate: Unilateral ML-Based Cipher Selection for DNSSEC"</span>, <span class="refContent">ACM Workshop on Hot Topics in Networks (HotNets '26)</span>, <span class="seriesInfo">DOI 10.1145/3847290.3859949</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://doi.org/10.1145/3847290.3859949">https://doi.org/10.1145/3847290.3859949</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC5011">[RFC5011]</dt>
+        <dd>
+<span class="refAuthor">StJohns, M.</span>, <span class="refTitle">"Automated Updates of DNS Security (DNSSEC) Trust Anchors"</span>, <span class="seriesInfo">STD 74</span>, <span class="seriesInfo">RFC 5011</span>, <span class="seriesInfo">DOI 10.17487/RFC5011</span>, <time datetime="2007-09" class="refDate">September 2007</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5011">https://www.rfc-editor.org/rfc/rfc5011</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC5702">[RFC5702]</dt>
+        <dd>
+<span class="refAuthor">Jansen, J.</span>, <span class="refTitle">"Use of SHA-2 Algorithms with RSA in DNSKEY and RRSIG Resource Records for DNSSEC"</span>, <span class="seriesInfo">RFC 5702</span>, <span class="seriesInfo">DOI 10.17487/RFC5702</span>, <time datetime="2009-10" class="refDate">October 2009</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5702">https://www.rfc-editor.org/rfc/rfc5702</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC5910">[RFC5910]</dt>
+        <dd>
+<span class="refAuthor">Gould, J.</span> and <span class="refAuthor">S. Hollenbeck</span>, <span class="refTitle">"Domain Name System (DNS) Security Extensions Mapping for the Extensible Provisioning Protocol (EPP)"</span>, <span class="seriesInfo">RFC 5910</span>, <span class="seriesInfo">DOI 10.17487/RFC5910</span>, <time datetime="2010-05" class="refDate">May 2010</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5910">https://www.rfc-editor.org/rfc/rfc5910</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6605">[RFC6605]</dt>
+        <dd>
+<span class="refAuthor">Hoffman, P.</span> and <span class="refAuthor">W.C.A. Wijngaards</span>, <span class="refTitle">"Elliptic Curve Digital Signature Algorithm (DSA) for DNSSEC"</span>, <span class="seriesInfo">RFC 6605</span>, <span class="seriesInfo">DOI 10.17487/RFC6605</span>, <time datetime="2012-04" class="refDate">April 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6605">https://www.rfc-editor.org/rfc/rfc6605</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6781">[RFC6781]</dt>
+        <dd>
+<span class="refAuthor">Kolkman, O.</span>, <span class="refAuthor">Mekking, W.</span>, and <span class="refAuthor">R. Gieben</span>, <span class="refTitle">"DNSSEC Operational Practices, Version 2"</span>, <span class="seriesInfo">RFC 6781</span>, <span class="seriesInfo">DOI 10.17487/RFC6781</span>, <time datetime="2012-12" class="refDate">December 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6781">https://www.rfc-editor.org/rfc/rfc6781</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7344">[RFC7344]</dt>
+        <dd>
+<span class="refAuthor">Kumari, W.</span>, <span class="refAuthor">Gudmundsson, O.</span>, and <span class="refAuthor">G. Barwood</span>, <span class="refTitle">"Automating DNSSEC Delegation Trust Maintenance"</span>, <span class="seriesInfo">RFC 7344</span>, <span class="seriesInfo">DOI 10.17487/RFC7344</span>, <time datetime="2014-09" class="refDate">September 2014</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7344">https://www.rfc-editor.org/rfc/rfc7344</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7766">[RFC7766]</dt>
+        <dd>
+<span class="refAuthor">Dickinson, J.</span>, <span class="refAuthor">Dickinson, S.</span>, <span class="refAuthor">Bellis, R.</span>, <span class="refAuthor">Mankin, A.</span>, and <span class="refAuthor">D. Wessels</span>, <span class="refTitle">"DNS Transport over TCP - Implementation Requirements"</span>, <span class="seriesInfo">RFC 7766</span>, <span class="seriesInfo">DOI 10.17487/RFC7766</span>, <time datetime="2016-03" class="refDate">March 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7766">https://www.rfc-editor.org/rfc/rfc7766</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7858">[RFC7858]</dt>
+        <dd>
+<span class="refAuthor">Hu, Z.</span>, <span class="refAuthor">Zhu, L.</span>, <span class="refAuthor">Heidemann, J.</span>, <span class="refAuthor">Mankin, A.</span>, <span class="refAuthor">Wessels, D.</span>, and <span class="refAuthor">P. Hoffman</span>, <span class="refTitle">"Specification for DNS over Transport Layer Security (TLS)"</span>, <span class="seriesInfo">RFC 7858</span>, <span class="seriesInfo">DOI 10.17487/RFC7858</span>, <time datetime="2016-05" class="refDate">May 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7858">https://www.rfc-editor.org/rfc/rfc7858</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8080">[RFC8080]</dt>
+        <dd>
+<span class="refAuthor">Sury, O.</span> and <span class="refAuthor">R. Edmonds</span>, <span class="refTitle">"Edwards-Curve Digital Security Algorithm (EdDSA) for DNSSEC"</span>, <span class="seriesInfo">RFC 8080</span>, <span class="seriesInfo">DOI 10.17487/RFC8080</span>, <time datetime="2017-02" class="refDate">February 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8080">https://www.rfc-editor.org/rfc/rfc8080</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8484">[RFC8484]</dt>
+        <dd>
+<span class="refAuthor">Hoffman, P.</span> and <span class="refAuthor">P. McManus</span>, <span class="refTitle">"DNS Queries over HTTPS (DoH)"</span>, <span class="seriesInfo">RFC 8484</span>, <span class="seriesInfo">DOI 10.17487/RFC8484</span>, <time datetime="2018-10" class="refDate">October 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8484">https://www.rfc-editor.org/rfc/rfc8484</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8901">[RFC8901]</dt>
+        <dd>
+<span class="refAuthor">Huque, S.</span>, <span class="refAuthor">Aras, P.</span>, <span class="refAuthor">Dickinson, J.</span>, <span class="refAuthor">Vcelak, J.</span>, and <span class="refAuthor">D. Blacka</span>, <span class="refTitle">"Multi-Signer DNSSEC Models"</span>, <span class="seriesInfo">RFC 8901</span>, <span class="seriesInfo">DOI 10.17487/RFC8901</span>, <time datetime="2020-09" class="refDate">September 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8901">https://www.rfc-editor.org/rfc/rfc8901</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8914">[RFC8914]</dt>
+        <dd>
+<span class="refAuthor">Kumari, W.</span>, <span class="refAuthor">Hunt, E.</span>, <span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Hardaker, W.</span>, and <span class="refAuthor">D. Lawrence</span>, <span class="refTitle">"Extended DNS Errors"</span>, <span class="seriesInfo">RFC 8914</span>, <span class="seriesInfo">DOI 10.17487/RFC8914</span>, <time datetime="2020-10" class="refDate">October 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8914">https://www.rfc-editor.org/rfc/rfc8914</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9250">[RFC9250]</dt>
+        <dd>
+<span class="refAuthor">Huitema, C.</span>, <span class="refAuthor">Dickinson, S.</span>, and <span class="refAuthor">A. Mankin</span>, <span class="refTitle">"DNS over Dedicated QUIC Connections"</span>, <span class="seriesInfo">RFC 9250</span>, <span class="seriesInfo">DOI 10.17487/RFC9250</span>, <time datetime="2022-05" class="refDate">May 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9250">https://www.rfc-editor.org/rfc/rfc9250</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9539">[RFC9539]</dt>
+        <dd>
+<span class="refAuthor">Gillmor, D. K., Ed.</span>, <span class="refAuthor">Salazar, J., Ed.</span>, and <span class="refAuthor">P. Hoffman, Ed.</span>, <span class="refTitle">"Unilateral Opportunistic Deployment of Encrypted Recursive-to-Authoritative DNS"</span>, <span class="seriesInfo">RFC 9539</span>, <span class="seriesInfo">DOI 10.17487/RFC9539</span>, <time datetime="2024-02" class="refDate">February 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9539">https://www.rfc-editor.org/rfc/rfc9539</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9715">[RFC9715]</dt>
+        <dd>
+<span class="refAuthor">Fujiwara, K.</span> and <span class="refAuthor">P. Vixie</span>, <span class="refTitle">"IP Fragmentation Avoidance in DNS over UDP"</span>, <span class="seriesInfo">RFC 9715</span>, <span class="seriesInfo">DOI 10.17487/RFC9715</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9715">https://www.rfc-editor.org/rfc/rfc9715</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9718">[RFC9718]</dt>
+        <dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refAuthor">Schlyter, J.</span>, <span class="refAuthor">Bailey, G.</span>, and <span class="refAuthor">P. Hoffman</span>, <span class="refTitle">"DNSSEC Trust Anchor Publication for the Root Zone"</span>, <span class="seriesInfo">RFC 9718</span>, <span class="seriesInfo">DOI 10.17487/RFC9718</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9718">https://www.rfc-editor.org/rfc/rfc9718</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9794">[RFC9794]</dt>
+        <dd>
+<span class="refAuthor">Driscoll, F.</span>, <span class="refAuthor">Parsons, M.</span>, and <span class="refAuthor">B. Hale</span>, <span class="refTitle">"Terminology for Post-Quantum Traditional Hybrid Schemes"</span>, <span class="seriesInfo">RFC 9794</span>, <span class="seriesInfo">DOI 10.17487/RFC9794</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9794">https://www.rfc-editor.org/rfc/rfc9794</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC10026">[RFC10026]</dt>
+        <dd>
+<span class="refAuthor">Sheng, S.</span> and <span class="refAuthor">P. Thomassen</span>, <span class="refTitle">"Operational Recommendations for DNSSEC Delegation Signer (DS) Automation"</span>, <span class="seriesInfo">BCP 246</span>, <span class="seriesInfo">RFC 10026</span>, <span class="seriesInfo">DOI 10.17487/RFC10026</span>, <time datetime="2026-07" class="refDate">July 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10026">https://www.rfc-editor.org/rfc/rfc10026</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SAC137">[SAC137]</dt>
+        <dd>
+<span class="refAuthor">ICANN Security and Stability Advisory Committee</span>, <span class="refTitle">"Preparing DNSSEC for Post-Quantum Cryptography"</span>, <span class="refContent">SSAC Report SAC137</span>, <time datetime="2026-12-11" class="refDate">11 December 2026</time>, <span>&lt;<a href="https://itp.cdn.icann.org/en/files/publications/sac-137-11-12-2026-en.pdf">https://itp.cdn.icann.org/en/files/publications/sac-137-11-12-2026-en.pdf</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="UNBOUND-CONF">[UNBOUND-CONF]</dt>
+      <dd>
+<span class="refAuthor">NLnet Labs</span>, <span class="refTitle">"unbound.conf(5)"</span>, <span>n.d.</span>, <span>&lt;<a href="https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html">https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="summary">
+<section id="appendix-A">
+      <h2 id="name-summary-of-phases">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-summary-of-phases" class="section-name selfRef">Summary of Phases</a>
+      </h2>
+<span id="name-summary-of-the-transition-p"></span><table class="center" id="table-1">
+        <caption>
+<a href="#table-1" class="selfRef">Table 1</a>:
+<a href="#name-summary-of-the-transition-p" class="selfRef">Summary of the transition phases</a>
+        </caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Phase</th>
+            <th class="text-left" rowspan="1" colspan="1">Action</th>
+            <th class="text-left" rowspan="1" colspan="1">Who acts</th>
+            <th class="text-left" rowspan="1" colspan="1">Protection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">1</td>
+            <td class="text-left" rowspan="1" colspan="1">Accept DS records for new algorithms in EPP</td>
+            <td class="text-left" rowspan="1" colspan="1">Registries, registrars</td>
+            <td class="text-left" rowspan="1" colspan="1">None</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">2</td>
+            <td class="text-left" rowspan="1" colspan="1">Dual sign; omit PQ signatures over UDP where needed</td>
+            <td class="text-left" rowspan="1" colspan="1">Zone and server operators</td>
+            <td class="text-left" rowspan="1" colspan="1">None</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">3</td>
+            <td class="text-left" rowspan="1" colspan="1">Require PQ signatures where the DS RRset signals them; use TCP</td>
+            <td class="text-left" rowspan="1" colspan="1">Resolver operators</td>
+            <td class="text-left" rowspan="1" colspan="1">Opted-in resolvers, names with a PQ chain of trust</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">4</td>
+            <td class="text-left" rowspan="1" colspan="1">Remove traditional algorithms from the DS RRset</td>
+            <td class="text-left" rowspan="1" colspan="1">Zone operators</td>
+            <td class="text-left" rowspan="1" colspan="1">All validators that support the PQ algorithm; others lose validation</td>
+          </tr>
+        </tbody>
+      </table>
+</section>
+</div>
+<div id="related">
+<section id="appendix-B">
+      <h2 id="name-relationship-to-other-work">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-relationship-to-other-work" class="section-name selfRef">Relationship to Other Work</a>
+      </h2>
+<p id="appendix-B-1"><span>[<a href="#I-D.ietf-dnsop-multi-alg-rules" class="cite xref">I-D.ietf-dnsop-multi-alg-rules</a>]</span> relaxes the requirement that a
+zone be signed with every algorithm in its DS RRset, in some
+circumstances. This plan does not depend on it: zones in <a href="#phase2" class="auto internal xref">Section 4.2</a>
+are fully signed with every algorithm, and only the composition of
+UDP responses changes.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-C">
+      <h2 id="name-acknowledgments">
+<a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="appendix-C-1">Claude Code (Anthropic) was used in preparing this document: to
+explore ideas, to research prior work, to check statements about other
+documents and IANA registries, to check the document for internal
+consistency, to rearrange text for clarity, and to draft and edit text
+as directed by the author. Lumo (Lumo Max 2.0) was used for an
+independent review of the document before submission. The author
+reviewed the final text and is responsible for its content.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-D">
+      <h2 id="name-authors-address">
+<a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Joe Abley</span></div>
+<div dir="auto" class="left"><span class="org">Cloudflare</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:jabley@cloudflare.com" class="email">jabley@cloudflare.com</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>

@@ -110,7 +110,7 @@ algorithm.
 
 The DNS Security Extensions (DNSSEC) are described in {{!RFC9364}}.
 The signature algorithms in common use with DNSSEC, RSA/SHA-256
-{{?RFC5702}} and ECDSA P-256 with SHA-256 {{?RFC6605}} among them, rely
+{{?RFC5702}} and ECDSA {{?RFC6605}} among them, rely
 on the hardness of integer factorisation or of the elliptic curve
 discrete logarithm problem. A cryptographically relevant quantum
 computer would be able to recover private keys from the corresponding
@@ -138,7 +138,7 @@ that shape any transition:
 * Their keys or signatures, or both, are large. An ML-DSA-44 public
   key is 1312 octets and a signature is 2420 octets
   ({{Sections 3 and 4 of I-D.westerbaan-dnssec-mldsa}}), compared with
-  64 octets for each in ECDSA P-256.
+  96 octets for each in ECDSA P-384 with SHA-384 ({{RFC6605}}).
 
 * Few validators support them. A validator that supports none of the
   algorithms in a zone's DS RRset treats the zone as unsigned
@@ -152,7 +152,7 @@ less obvious consequence is that dual signing, by itself, provides no
 protection against a quantum-capable attacker: validators accept any
 valid path to a trust anchor ({{Section 5.11 of RFC6840}}), and an
 attacker able to forge traditional signatures can remove the
-post-quantum ones ({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+post-quantum ones.
 
 This document describes a plan that accepts those constraints. It
 assembles mechanisms that are specified, or proposed, in other
@@ -203,8 +203,8 @@ uses only "post-quantum" and "traditional".
 
 Stream transport:
 : DNS over TCP {{?RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over HTTPS
-  {{?RFC8484}}, DNS over QUIC {{?RFC9250}}, or any other transport for
-  DNS messages other than UDP.
+  {{?RFC8484}} or DNS over QUIC {{?RFC9250}}: at the time of writing,
+  every standardised transport for DNS messages other than UDP.
 
 Post-quantum chain of trust:
 : For a given name, a chain of trust from a trust anchor to the zone
@@ -216,6 +216,16 @@ Post-quantum chain of trust:
 # Goals and Constraints {#goals}
 
 The plan in {{phases}} is designed around the following goals.
+
+No new signalling:
+: The plan consists of actions taken separately by operators of
+  recursive resolvers, operators of authoritative servers, and
+  registry operators. No phase depends on any new signalling between
+  them, in the DNS protocol or elsewhere, so no party has to wait for
+  another to deploy a new mechanism before acting. This distinguishes
+  the plan from approaches, for example to reducing the number of
+  signatures in responses, that depend on validators signalling the
+  algorithms they support {{?RFC6975}}.
 
 No flag day:
 : Each phase can be undertaken by the participants it concerns
@@ -366,8 +376,7 @@ The policy departs from the guidance in {{Sections 5.4 and 5.11 of
 RFC6840}} that a validator accept any single valid path. That is the
 point of it. Keying the policy on the authenticated DS RRset, rather
 than on the signatures present in a response, means that the absence
-of a post-quantum signature is detected rather than silently accepted
-({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+of a post-quantum signature is detected rather than silently accepted.
 
 The policy is described as local policy, not specified as a change to
 the validation rules in {{RFC6840}}, although {{SAC137}} (Action 2)
@@ -386,9 +395,9 @@ and will not get them in UDP responses from servers that omit them
 under {{phase2}}. It obtains them over a stream transport, either by
 default for zones whose DS RRset includes a post-quantum algorithm, or
 by retrying a query on receiving the Extended DNS Error defined in
-{{I-D.jabley-dnsop-selective-rrsig}}. This shifts some load from UDP
-to TCP at the authoritative servers for dual-signed zones, in
-proportion to the number of resolvers that opt in.
+{{I-D.jabley-dnsop-selective-rrsig}}. This shifts some load away from UDP
+at the authoritative servers for dual-signed zones, in proportion to
+the number of resolvers that opt in.
 
 A resolver that applies the policy and returns SERVFAIL because of
 it can say so using the Extended DNS Error {{?RFC8914}} defined in
@@ -526,8 +535,8 @@ the post-quantum public keys and is always signed as a whole.
 
 Resolvers that opt in to {{phase3}} send more queries over stream
 transports. Operators of authoritative servers for dual-signed zones
-should expect TCP traffic to grow as such resolvers become more
-common, and to provision for it {{RFC7766}}.
+should expect traffic over stream transports to grow as such
+resolvers become more common, and to provision for it.
 
 ## Multi-Signer and Outsourced Signing
 
@@ -627,7 +636,7 @@ This document has no IANA actions.
 |:------|:-------|:---------|:-----------|
 | 1 | Accept DS records for new algorithms in EPP | Registries, registrars | None |
 | 2 | Dual sign; omit PQ signatures over UDP where needed | Zone and server operators | None |
-| 3 | Require PQ signatures where the DS RRset signals them; use TCP | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
+| 3 | Require PQ signatures where the DS RRset signals them; use stream transports | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
 | 4 | Remove traditional algorithms from the DS RRset | Zone operators | All validators that support the PQ algorithm; others lose validation |
 {: title="Summary of the transition phases"}
 
@@ -644,10 +653,11 @@ UDP responses changes.
 # Acknowledgments
 {:numbered="false"}
 
-Claude Code (Anthropic) was used in preparing this document: to
-explore ideas, to research prior work, to check statements about other
-documents and IANA registries, to check the document for internal
-consistency, to rearrange text for clarity, and to draft and edit text
-as directed by the author. Lumo (Lumo Max 2.0) was used for an
-independent review of the document before submission. The author
+This document was prepared with the help of two AI tools. Claude Code
+(Anthropic) was used to explore ideas, to research prior work, to
+check statements about other documents and IANA registries, and to
+check the document for internal consistency. Lumo (Lumo Max 2.0) was
+used for an independent review of the document before submission. The
+text was written and edited by the author and by both tools, and it is
+difficult to assess precisely how much each contributed. The author
 reviewed the final text and is responsible for its content.

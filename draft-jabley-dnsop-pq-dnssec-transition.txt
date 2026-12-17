@@ -25,7 +25,7 @@ Abstract
    new algorithms by registries, dual signing with selective inclusion
    of signatures in responses, an opt-in validation policy for resolvers
    that want post-quantum protection, and the eventual retirement of
-   classical algorithms.  It is candid about what each phase does and
+   traditional algorithms.  It is candid about what each phase does and
    does not protect against.  The plan does not choose a post-quantum
    algorithm.
 
@@ -88,7 +88,7 @@ Table of Contents
      4.1.  Phase 1: Registries Accept New Algorithms
      4.2.  Phase 2: Dual Signing with Selective Inclusion
      4.3.  Phase 3: Validators Opt In to Post-Quantum Protection
-     4.4.  Phase 4: Retirement of Classical Algorithms
+     4.4.  Phase 4: Retirement of Traditional Algorithms
    5.  Order of Deployment in the Namespace
    6.  Operational Considerations
      6.1.  Response Sizes and Transport
@@ -127,9 +127,9 @@ Table of Contents
 
    Post-quantum signature algorithms have begun to be specified for
    DNSSEC.  Examples include ML-DSA-44, algorithm 18
-   [I-D.westerbaan-dnssec-mldsa], and SLH-DSA-MTL, algorithm 19
-   [I-D.fregly-dnsop-slh-dsa-mtl-dnssec].  Such algorithms differ from
-   the classical algorithms they are intended to replace in two ways
+   [I-D.westerbaan-dnssec-mldsa], and MTL-ML-DSA-44, algorithm 19
+   [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec].  Such algorithms differ from
+   the traditional algorithms they are intended to replace in two ways
    that shape any transition:
 
    *  Their keys or signatures, or both, are large.  An ML-DSA-44 public
@@ -140,16 +140,17 @@ Table of Contents
    *  Few validators support them.  A validator that supports none of
       the algorithms in a zone's DS RRset treats the zone as unsigned
       (Section 5.2 of [RFC4035], Section 5.2 of [RFC6840]).  A zone that
-      replaced its classical algorithm with a post-quantum algorithm
+      replaced its traditional algorithm with a post-quantum algorithm
       today would lose DNSSEC protection for nearly every validator.
 
    The obvious consequence is that zones will need to be signed with
-   both a classical and a post-quantum algorithm for an extended period.
-   The less obvious consequence is that dual signing, by itself,
-   provides no protection against a quantum-capable attacker: validators
-   accept any valid path to a trust anchor (Section 5.11 of [RFC6840]),
-   and an attacker able to forge classical signatures can remove the
-   post-quantum ones (Section 7.2 of [I-D.westerbaan-dnssec-mldsa]).
+   both a traditional and a post-quantum algorithm for an extended
+   period.  The less obvious consequence is that dual signing, by
+   itself, provides no protection against a quantum-capable attacker:
+   validators accept any valid path to a trust anchor (Section 5.11 of
+   [RFC6840]), and an attacker able to forge traditional signatures can
+   remove the post-quantum ones (Section 7.2 of
+   [I-D.westerbaan-dnssec-mldsa]).
 
    This document describes a plan that accepts those constraints.  It
    assembles mechanisms that are specified, or proposed, in other
@@ -164,13 +165,13 @@ Table of Contents
    This document is about the deployment of post-quantum algorithms in
    DNSSEC.  It is not about the choice of algorithm.  Where the text
    needs an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
-   (SLH-DSA-MTL); nothing in the plan depends on which post-quantum
+   (MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
    algorithm, or algorithms, are eventually used, and more than one
    might be.  The plan can accommodate algorithms that need their own
-   protocol mechanisms, such as the option for retrieving full
-   signatures defined in Section 6 of
-   [I-D.fregly-dnsop-slh-dsa-mtl-dnssec]; those mechanisms are a matter
-   for the documents that specify the algorithms.
+   protocol mechanisms, such as the deduplication of signed ladders
+   described in Section 5.4 of [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec];
+   those mechanisms are a matter for the documents that specify the
+   algorithms.
 
    This document specifies no protocol changes and makes no requirements
    of its own.  Where requirements exist, they are in the documents
@@ -180,13 +181,23 @@ Table of Contents
 
    This document uses DNS terminology defined in [RFC9499].
 
-   Classical algorithm:  A DNSSEC algorithm whose security depends on
-      problems that a cryptographically relevant quantum computer is
-      expected to be able to solve, such as RSA, ECDSA and EdDSA.
-
-   Post-quantum algorithm:  A DNSSEC algorithm that is believed to be
+   Post-quantum algorithm:  A DNSSEC algorithm that is intended to be
       secure against an attacker with a cryptographically relevant
-      quantum computer.
+      quantum computer, as well as one with only classical computers.
+      This is the "post-quantum asymmetric cryptographic algorithm" of
+      Section 2 of [RFC9794].
+
+   Traditional algorithm:  A DNSSEC algorithm whose security depends on
+      integer factorisation, finite field or elliptic curve discrete
+      logarithms, or related problems, such as RSA, ECDSA and EdDSA.
+      This is the "traditional asymmetric cryptographic algorithm" of
+      Section 2 of [RFC9794].
+
+   [RFC9794] notes other terms in use for the same distinction:
+   "quantum-resistant" or "quantum-safe" for post-quantum algorithms,
+   and "classical", "pre-quantum" or "quantum-vulnerable" for
+   traditional ones.  This document uses only "post-quantum" and
+   "traditional".
 
    Stream transport:  DNS over TCP [RFC7766], DNS over TLS [RFC7858],
       DNS over HTTPS [RFC8484], DNS over QUIC [RFC9250], or any other
@@ -263,7 +274,7 @@ Table of Contents
    Validation" columns of the relevant IANA registries (Section 4.2.1 of
    [RFC10026]).  New algorithms registered under the Specification
    Required policy start below that level (Section 2.2 of [RFC9904]).
-   While a zone's DS RRset also contains a classical algorithm that
+   While a zone's DS RRset also contains a traditional algorithm that
    meets the condition, a DS RRset that adds a post-quantum algorithm
    passes the check.  A DS RRset containing only post-quantum
    algorithms, as in Section 4.4, would not, until the post-quantum
@@ -277,7 +288,7 @@ Table of Contents
 4.2.  Phase 2: Dual Signing with Selective Inclusion
 
    Action:  Zone operators add a post-quantum algorithm to their zones
-      alongside the classical algorithm, and publish DS records for
+      alongside the traditional algorithm, and publish DS records for
       both.  Operators of authoritative servers omit post-quantum
       signatures from UDP responses to resolvers that cannot receive
       them, following [I-D.jabley-dnsop-selective-rrsig].
@@ -299,8 +310,8 @@ Table of Contents
    that each RRset keeps a signature from an algorithm that every
    conforming validator implements and that appears in the zone's DS
    RRset.  In this phase that means the post-quantum signatures can be
-   omitted and the classical ones cannot.  Responses sent over a stream
-   transport always carry every signature.
+   omitted and the traditional ones cannot.  Responses sent over a
+   stream transport always carry every signature.
 
    The parent zones matter as much as the children.  A DS RRset is
    signed by the parent, so a child's post-quantum DS record is only as
@@ -316,10 +327,11 @@ Table of Contents
       be tested.
 
    What it does not provide:  Any protection against a quantum-capable
-      attacker.  Every validator still accepts the classical signatures
-      (Section 5.11 of [RFC6840]), and an attacker able to forge them
-      can remove the post-quantum signatures, as an authoritative server
-      following [I-D.jabley-dnsop-selective-rrsig] might do anyway.
+      attacker.  Every validator still accepts the traditional
+      signatures (Section 5.11 of [RFC6840]), and an attacker able to
+      forge them can remove the post-quantum signatures, as an
+      authoritative server following [I-D.jabley-dnsop-selective-rrsig]
+      might do anyway.
 
 4.3.  Phase 3: Validators Opt In to Post-Quantum Protection
 
@@ -354,23 +366,24 @@ Table of Contents
    caused by the policy can be distinguished from one that would have
    occurred anyway.
 
-   What it provides:  Protection against forged classical signatures,
+   What it provides:  Protection against forged traditional signatures,
       for clients of resolvers that apply the policy, for names that
       have a post-quantum chain of trust.
 
    What it does not provide:  Protection for names without a post-
       quantum chain of trust.  If any zone in the chain, from the trust
-      anchor down, is signed only with classical algorithms, an attacker
-      able to forge its signatures can forge a DS RRset for the zone
-      below that omits the post-quantum algorithm, and the policy never
-      applies.  While the root zone and a top-level domain are signed
-      only with classical algorithms, this phase protects nothing
-      beneath them, however carefully the zones below are signed.  Nor
-      does it protect clients of resolvers that do not apply the policy.
+      anchor down, is signed only with traditional algorithms, an
+      attacker able to forge its signatures can forge a DS RRset for the
+      zone below that omits the post-quantum algorithm, and the policy
+      never applies.  While the root zone and a top-level domain are
+      signed only with traditional algorithms, this phase protects
+      nothing beneath them, however carefully the zones below are
+      signed.  Nor does it protect clients of resolvers that do not
+      apply the policy.
 
-4.4.  Phase 4: Retirement of Classical Algorithms
+4.4.  Phase 4: Retirement of Traditional Algorithms
 
-   Action:  Zone operators remove classical algorithms from their DS
+   Action:  Zone operators remove traditional algorithms from their DS
       RRsets and then from their zones, completing the algorithm
       rollover begun in Section 4.2.
 
@@ -386,7 +399,7 @@ Table of Contents
    (Section 5.2 of [RFC4035]).  This phase is therefore appropriate for
    a zone only when that cost is acceptable to its operator, which in
    practice means when support for the post-quantum algorithm among
-   validators is comparable to support for the classical algorithm it
+   validators is comparable to support for the traditional algorithm it
    replaces.
 
    Some preconditions are not under the zone operator's control:
@@ -397,7 +410,7 @@ Table of Contents
       for (Section 4.1).
 
    *  For [I-D.jabley-dnsop-selective-rrsig] to remain useful, for
-      example to omit classical signatures during the rollover, the
+      example to omit traditional signatures during the rollover, the
       post-quantum algorithm's "Implement for DNSSEC Validation" value
       needs to reach the highest level, so that every conforming
       validator implements it.
@@ -497,7 +510,7 @@ Table of Contents
    *  Phase 3 protects only clients of validators that apply the policy
       in [I-D.jabley-dnsop-local-signing-algorithm-policy], and only for
       names with a post-quantum chain of trust.  While the zones above a
-      name, including the root zone, are signed only with classical
+      name, including the root zone, are signed only with traditional
       algorithms, it protects nothing below them.
 
    *  Phase 4 removes the downgrade for every validator that supports
@@ -507,24 +520,24 @@ Table of Contents
    A validation policy that is triggered by the presence of post-quantum
    signatures in a response, rather than by the authenticated DS RRset
    or trust anchor, provides no protection: an attacker able to forge
-   classical signatures can remove the post-quantum ones (Section 7.2 of
-   [I-D.westerbaan-dnssec-mldsa]).
+   traditional signatures can remove the post-quantum ones (Section 7.2
+   of [I-D.westerbaan-dnssec-mldsa]).
 
    A validator applying the policy in Section 4.3 is exposed to the
    costs listed in Section 5.4 of [RFC6840], including the possibility
    that an attacker able to modify responses can insert invalid post-
    quantum signatures and cause authentic data to be treated as bogus.
 
-   Classical public keys are published in the DNS, so an attacker who
+   Traditional public keys are published in the DNS, so an attacker who
    obtains a cryptographically relevant quantum computer does not need
    to have collected anything in advance.  From that moment, such an
    attacker could recover the private keys of any zone that still has a
-   classical algorithm in its DS RRset, and forge data in that zone and
-   below it, as seen by any validator that does not apply the policy in
-   Section 4.3.  Only removing the classical algorithm from the DS RRset
-   (Section 4.4), or the policy in Section 4.3 for the validators that
-   apply it, closes that exposure.  The value of this plan is limited by
-   how much of it is in place when such a computer exists.
+   traditional algorithm in its DS RRset, and forge data in that zone
+   and below it, as seen by any validator that does not apply the policy
+   in Section 4.3.  Only removing the traditional algorithm from the DS
+   RRset (Section 4.4), or the policy in Section 4.3 for the validators
+   that apply it, closes that exposure.  The value of this plan is
+   limited by how much of it is in place when such a computer exists.
 
 8.  IANA Considerations
 
@@ -556,20 +569,17 @@ Table of Contents
               RFC 9499, DOI 10.17487/RFC9499, March 2024,
               <https://www.rfc-editor.org/rfc/rfc9499>.
 
+   [RFC9794]  Driscoll, F., Parsons, M., and B. Hale, "Terminology for
+              Post-Quantum Traditional Hybrid Schemes", RFC 9794,
+              DOI 10.17487/RFC9794, June 2025,
+              <https://www.rfc-editor.org/rfc/rfc9794>.
+
    [RFC9904]  Hardaker, W. and W. Kumari, "DNSSEC Cryptographic
               Algorithm Recommendation Update Process", RFC 9904,
               DOI 10.17487/RFC9904, November 2025,
               <https://www.rfc-editor.org/rfc/rfc9904>.
 
 9.2.  Informative References
-
-   [I-D.fregly-dnsop-slh-dsa-mtl-dnssec]
-              Fregly, A., Harvey, J., Kaliski, B., and D. Wessels,
-              "Stateless Hash-Based Signatures in Merkle Tree Ladder
-              Mode (SLH-DSA-MTL) for DNSSEC", Work in Progress,
-              Internet-Draft, draft-fregly-dnsop-slh-dsa-mtl-dnssec-06,
-              30 March 2026, <https://datatracker.ietf.org/doc/html/
-              draft-fregly-dnsop-slh-dsa-mtl-dnssec-06>.
 
    [I-D.ietf-dnsop-multi-alg-rules]
               Huque, S., Thomassen, P., Dukhovni, V., Wessels, D., and
@@ -599,6 +609,14 @@ Table of Contents
               allowable-dnssec-parameters-02, 16 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-jabley-
               regext-allowable-dnssec-parameters-02>.
+
+   [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec]
+              Kaizer, A., Harvey, J., Kaliski, B., and S. Sheth,
+              "Module-Lattice-Based Signatures with Merkle Tree Ladders
+              (MTL-ML-DSA) for DNSSEC", Work in Progress, Internet-
+              Draft, draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07, 16
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07>.
 
    [I-D.westerbaan-dnssec-mldsa]
               Westerbaan, B. and S. Schmieg, "Module-Lattice Digital
@@ -694,7 +712,7 @@ Appendix A.  Summary of Phases
    |       | DS RRset signals      |             | chain of trust      |
    |       | them; use TCP         |             |                     |
    +-------+-----------------------+-------------+---------------------+
-   | 4     | Remove classical      | Zone        | All validators that |
+   | 4     | Remove traditional    | Zone        | All validators that |
    |       | algorithms from the   | operators   | support the PQ      |
    |       | DS RRset              |             | algorithm; others   |
    |       |                       |             | lose validation     |

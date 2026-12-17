@@ -1358,8 +1358,8 @@ asymmetric cryptographic algorithm" of <span><a href="https://rfc-editor.org/rfc
 </dl>
 <p id="section-2-3"><span>[<a href="#RFC9794" class="cite xref">RFC9794</a>]</span> notes other terms in use for the same distinction:
 "quantum-resistant" or "quantum-safe" for post-quantum algorithms,
-and "classical", "pre-quantum" or "quantum-vulnerable" for traditional
-ones. This document uses only "post-quantum" and "traditional".<a href="#section-2-3" class="pilcrow">¶</a></p>
+and "classical" or "conventional" for traditional ones. This document
+uses only "post-quantum" and "traditional".<a href="#section-2-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-4">
         <dt id="section-2-4.1">Stream transport:</dt>
         <dd style="margin-left: 1.5em" id="section-2-4.2">
@@ -1465,20 +1465,14 @@ publish without implementing anything new. A DS record for a new
 algorithm that uses an existing digest type, such as SHA-256, is such
 a value, so no registry software needs to understand the post-quantum
 algorithm itself.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
-<p id="section-4.1-3">Automated DS maintenance using CDS and CDNSKEY <span>[<a href="#RFC7344" class="cite xref">RFC7344</a>]</span> follows
-the operational recommendations of <span>[<a href="#RFC10026" class="cite xref">RFC10026</a>]</span>, which accept a new
-DS RRset only if it provides a valid path using an algorithm and
-digest type that have reached a particular level in the "Use for
-DNSSEC Validation" columns of the relevant IANA registries
-(<span><a href="https://rfc-editor.org/rfc/rfc10026#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC10026" class="cite xref">RFC10026</a>]</span>). New algorithms registered under the
-Specification Required policy start below that level
-(<span><a href="https://rfc-editor.org/rfc/rfc9904#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC9904" class="cite xref">RFC9904</a>]</span>). While
-a zone's DS RRset also contains a traditional algorithm that meets the
-condition, a DS RRset that adds a post-quantum algorithm passes the
-check. A DS
-RRset containing only post-quantum algorithms, as in <a href="#phase4" class="auto internal xref">Section 4.4</a>, would
-not, until the post-quantum algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span>
-changes.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">Automated DS maintenance using CDS and CDNSKEY <span>[<a href="#RFC7344" class="cite xref">RFC7344</a>]</span> is
+subject to acceptance checks in <span>[<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> that a newly assigned
+algorithm does not meet on its own. A DS RRset that adds a
+post-quantum algorithm alongside a traditional one passes them; one
+containing only post-quantum algorithms, as in <a href="#phase4" class="auto internal xref">Section 4.4</a>, does not
+until the algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> changes. Those checks
+need not be applied to DS data provisioned manually, for example
+through the EPP DS data interface, as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02#section-5.5.2" class="relref">Section 5.5.2</a> of [<a href="#I-D.jabley-regext-allowable-dnssec-parameters" class="cite xref">I-D.jabley-regext-allowable-dnssec-parameters</a>]</span>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.1-4">
           <dt id="section-4.1-4.1">What it provides:</dt>
           <dd style="margin-left: 1.5em" id="section-4.1-4.2">
@@ -1569,8 +1563,7 @@ post-quantum signature for zones whose DS RRset, or trust anchor,
 includes a post-quantum algorithm that the validator supports,
 following <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>.
 Such resolvers query authoritative servers for those zones over a
-stream transport, and report failures caused by the
-policy with an Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span>.<a href="#section-4.3-1.2.1" class="pilcrow">¶</a></p>
+stream transport.<a href="#section-4.3-1.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1588,7 +1581,7 @@ by retrying a query on receiving the Extended DNS Error defined in
 to TCP at the authoritative servers for dual-signed zones, in
 proportion to the number of resolvers that opt in.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.3-4">A resolver that applies the policy and returns SERVFAIL because of
-it can say so using the Extended DNS Error defined in
+it can say so using the Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span> defined in
 <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, so that a failure
 caused by the policy can be distinguished from one that would have
 occurred anyway.<a href="#section-4.3-4" class="pilcrow">¶</a></p>
@@ -1752,8 +1745,8 @@ signed with every algorithm in a zone's DS RRset. That option is not
 the policy described in <a href="#phase3" class="auto internal xref">Section 4.3</a>: it applies to every algorithm,
 not only to post-quantum ones, and it treats responses from which
 signatures were omitted under <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> as
-bogus. Operators considering such an option are referred to
-<span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.11" class="relref">Section 5.11</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+bogus. <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-selective-rrsig-00#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> describes
+how implementations offering such an option can avoid that.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="measurement">
@@ -1799,11 +1792,10 @@ remaining algorithm, at the cost of leaving validators that do not
 support it without validation for the zone.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-7-3">A validation policy that is triggered by the presence of post-quantum
-signatures in a response, rather than by the authenticated DS RRset or
-trust anchor, provides no protection: an attacker able to forge
-traditional signatures can remove the post-quantum ones
-(<span><a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-7.2" class="relref">Section 7.2</a> of [<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>).<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-3">The policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> protects only because it is keyed on the
+authenticated DS RRset or trust anchor; a policy triggered by the
+signatures present in a response can be defeated by removing them
+(<a href="#phase3" class="auto internal xref">Section 4.3</a>).<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">A validator applying the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> is exposed to the costs
 listed in <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>, including the possibility that
 an attacker able to modify responses can insert invalid post-quantum
@@ -1859,10 +1851,6 @@ in place when such a computer exists.<a href="#section-7-5" class="pilcrow">¶</
         <dd>
 <span class="refAuthor">Hoffman, P.</span> and <span class="refAuthor">K. Fujiwara</span>, <span class="refTitle">"DNS Terminology"</span>, <span class="seriesInfo">BCP 219</span>, <span class="seriesInfo">RFC 9499</span>, <span class="seriesInfo">DOI 10.17487/RFC9499</span>, <time datetime="2024-03" class="refDate">March 2024</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9499">https://www.rfc-editor.org/rfc/rfc9499</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC9794">[RFC9794]</dt>
-        <dd>
-<span class="refAuthor">Driscoll, F.</span>, <span class="refAuthor">Parsons, M.</span>, and <span class="refAuthor">B. Hale</span>, <span class="refTitle">"Terminology for Post-Quantum Traditional Hybrid Schemes"</span>, <span class="seriesInfo">RFC 9794</span>, <span class="seriesInfo">DOI 10.17487/RFC9794</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9794">https://www.rfc-editor.org/rfc/rfc9794</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC9904">[RFC9904]</dt>
       <dd>
 <span class="refAuthor">Hardaker, W.</span> and <span class="refAuthor">W. Kumari</span>, <span class="refTitle">"DNSSEC Cryptographic Algorithm Recommendation Update Process"</span>, <span class="seriesInfo">RFC 9904</span>, <span class="seriesInfo">DOI 10.17487/RFC9904</span>, <time datetime="2025-11" class="refDate">November 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9904">https://www.rfc-editor.org/rfc/rfc9904</a>&gt;</span>. </dd>
@@ -1882,7 +1870,7 @@ in place when such a computer exists.<a href="#section-7-5" class="pilcrow">¶</
 <dd class="break"></dd>
 <dt id="I-D.jabley-dnsop-local-signing-algorithm-policy">[I-D.jabley-dnsop-local-signing-algorithm-policy]</dt>
         <dd>
-<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Supporting Quantum-Safe Algorithms in DNSSEC with Local Resolver Policy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-local-signing-algorithm-policy-00</span>, <time datetime="2026-08-06" class="refDate">6 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-00">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-00</a>&gt;</span>. </dd>
+<span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-dnsop-local-signing-algorithm-policy-01</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01">https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-local-signing-algorithm-policy-01</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.jabley-dnsop-selective-rrsig">[I-D.jabley-dnsop-selective-rrsig]</dt>
         <dd>
@@ -1951,6 +1939,10 @@ in place when such a computer exists.<a href="#section-7-5" class="pilcrow">¶</
 <dt id="RFC9718">[RFC9718]</dt>
         <dd>
 <span class="refAuthor">Abley, J.</span>, <span class="refAuthor">Schlyter, J.</span>, <span class="refAuthor">Bailey, G.</span>, and <span class="refAuthor">P. Hoffman</span>, <span class="refTitle">"DNSSEC Trust Anchor Publication for the Root Zone"</span>, <span class="seriesInfo">RFC 9718</span>, <span class="seriesInfo">DOI 10.17487/RFC9718</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9718">https://www.rfc-editor.org/rfc/rfc9718</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9794">[RFC9794]</dt>
+        <dd>
+<span class="refAuthor">Driscoll, F.</span>, <span class="refAuthor">Parsons, M.</span>, and <span class="refAuthor">B. Hale</span>, <span class="refTitle">"Terminology for Post-Quantum Traditional Hybrid Schemes"</span>, <span class="seriesInfo">RFC 9794</span>, <span class="seriesInfo">DOI 10.17487/RFC9794</span>, <time datetime="2025-06" class="refDate">June 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9794">https://www.rfc-editor.org/rfc/rfc9794</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC10026">[RFC10026]</dt>
       <dd>

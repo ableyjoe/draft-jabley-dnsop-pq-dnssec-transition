@@ -195,9 +195,8 @@ Table of Contents
 
    [RFC9794] notes other terms in use for the same distinction:
    "quantum-resistant" or "quantum-safe" for post-quantum algorithms,
-   and "classical", "pre-quantum" or "quantum-vulnerable" for
-   traditional ones.  This document uses only "post-quantum" and
-   "traditional".
+   and "classical" or "conventional" for traditional ones.  This
+   document uses only "post-quantum" and "traditional".
 
    Stream transport:  DNS over TCP [RFC7766], DNS over TLS [RFC7858],
       DNS over HTTPS [RFC8484], DNS over QUIC [RFC9250], or any other
@@ -267,18 +266,15 @@ Table of Contents
    a value, so no registry software needs to understand the post-quantum
    algorithm itself.
 
-   Automated DS maintenance using CDS and CDNSKEY [RFC7344] follows the
-   operational recommendations of [RFC10026], which accept a new DS
-   RRset only if it provides a valid path using an algorithm and digest
-   type that have reached a particular level in the "Use for DNSSEC
-   Validation" columns of the relevant IANA registries (Section 4.2.1 of
-   [RFC10026]).  New algorithms registered under the Specification
-   Required policy start below that level (Section 2.2 of [RFC9904]).
-   While a zone's DS RRset also contains a traditional algorithm that
-   meets the condition, a DS RRset that adds a post-quantum algorithm
-   passes the check.  A DS RRset containing only post-quantum
-   algorithms, as in Section 4.4, would not, until the post-quantum
-   algorithm's status in [DNSKEY-IANA] changes.
+   Automated DS maintenance using CDS and CDNSKEY [RFC7344] is subject
+   to acceptance checks in [RFC10026] that a newly assigned algorithm
+   does not meet on its own.  A DS RRset that adds a post-quantum
+   algorithm alongside a traditional one passes them; one containing
+   only post-quantum algorithms, as in Section 4.4, does not until the
+   algorithm's status in [DNSKEY-IANA] changes.  Those checks need not
+   be applied to DS data provisioned manually, for example through the
+   EPP DS data interface, as described in Section 5.5.2 of
+   [I-D.jabley-regext-allowable-dnssec-parameters].
 
    What it provides:  The ability for any zone to take part in the later
       phases, without negotiating with each registry separately.
@@ -341,8 +337,7 @@ Table of Contents
       includes a post-quantum algorithm that the validator supports,
       following [I-D.jabley-dnsop-local-signing-algorithm-policy].  Such
       resolvers query authoritative servers for those zones over a
-      stream transport, and report failures caused by the policy with an
-      Extended DNS Error [RFC8914].
+      stream transport.
 
    The policy departs from the guidance in Sections 5.4 and 5.11 of
    [RFC6840] that a validator accept any single valid path.  That is the
@@ -361,7 +356,7 @@ Table of Contents
    in proportion to the number of resolvers that opt in.
 
    A resolver that applies the policy and returns SERVFAIL because of it
-   can say so using the Extended DNS Error defined in
+   can say so using the Extended DNS Error [RFC8914] defined in
    [I-D.jabley-dnsop-local-signing-algorithm-policy], so that a failure
    caused by the policy can be distinguished from one that would have
    occurred anyway.
@@ -484,8 +479,8 @@ Table of Contents
    policy described in Section 4.3: it applies to every algorithm, not
    only to post-quantum ones, and it treats responses from which
    signatures were omitted under [I-D.jabley-dnsop-selective-rrsig] as
-   bogus.  Operators considering such an option are referred to
-   Section 5.11 of [RFC6840].
+   bogus.  Section 4.1 of [I-D.jabley-dnsop-selective-rrsig] describes
+   how implementations offering such an option can avoid that.
 
 6.4.  Measurement
 
@@ -517,11 +512,10 @@ Table of Contents
       the remaining algorithm, at the cost of leaving validators that do
       not support it without validation for the zone.
 
-   A validation policy that is triggered by the presence of post-quantum
-   signatures in a response, rather than by the authenticated DS RRset
-   or trust anchor, provides no protection: an attacker able to forge
-   traditional signatures can remove the post-quantum ones (Section 7.2
-   of [I-D.westerbaan-dnssec-mldsa]).
+   The policy in Section 4.3 protects only because it is keyed on the
+   authenticated DS RRset or trust anchor; a policy triggered by the
+   signatures present in a response can be defeated by removing them
+   (Section 4.3).
 
    A validator applying the policy in Section 4.3 is exposed to the
    costs listed in Section 5.4 of [RFC6840], including the possibility
@@ -569,11 +563,6 @@ Table of Contents
               RFC 9499, DOI 10.17487/RFC9499, March 2024,
               <https://www.rfc-editor.org/rfc/rfc9499>.
 
-   [RFC9794]  Driscoll, F., Parsons, M., and B. Hale, "Terminology for
-              Post-Quantum Traditional Hybrid Schemes", RFC 9794,
-              DOI 10.17487/RFC9794, June 2025,
-              <https://www.rfc-editor.org/rfc/rfc9794>.
-
    [RFC9904]  Hardaker, W. and W. Kumari, "DNSSEC Cryptographic
               Algorithm Recommendation Update Process", RFC 9904,
               DOI 10.17487/RFC9904, November 2025,
@@ -590,11 +579,11 @@ Table of Contents
               multi-alg-rules-00>.
 
    [I-D.jabley-dnsop-local-signing-algorithm-policy]
-              Abley, J., "Supporting Quantum-Safe Algorithms in DNSSEC
+              Abley, J., "Supporting Post-Quantum Algorithms in DNSSEC
               with Local Resolver Policy", Work in Progress, Internet-
               Draft, draft-jabley-dnsop-local-signing-algorithm-policy-
-              00, 6 August 2026, <https://datatracker.ietf.org/doc/html/
-              draft-jabley-dnsop-local-signing-algorithm-policy-00>.
+              01, 2026, <https://datatracker.ietf.org/doc/html/draft-
+              jabley-dnsop-local-signing-algorithm-policy-01>.
 
    [I-D.jabley-dnsop-selective-rrsig]
               Abley, J., "Selective Inclusion of DNSSEC Signatures in
@@ -688,6 +677,11 @@ Table of Contents
               "DNSSEC Trust Anchor Publication for the Root Zone",
               RFC 9718, DOI 10.17487/RFC9718, January 2025,
               <https://www.rfc-editor.org/rfc/rfc9718>.
+
+   [RFC9794]  Driscoll, F., Parsons, M., and B. Hale, "Terminology for
+              Post-Quantum Traditional Hybrid Schemes", RFC 9794,
+              DOI 10.17487/RFC9794, June 2025,
+              <https://www.rfc-editor.org/rfc/rfc9794>.
 
    [RFC10026] Sheng, S. and P. Thomassen, "Operational Recommendations
               for DNSSEC Delegation Signer (DS) Automation", BCP 246,

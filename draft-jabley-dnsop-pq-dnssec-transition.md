@@ -46,6 +46,15 @@ informative:
     seriesinfo:
       Internet-Draft: draft-jabley-dnsop-selective-rrsig-00
     refcontent: Work in Progress
+  I-D.jabley-dnsop-local-signing-algorithm-policy:
+    title: "Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"
+    author:
+      fullname: Joe Abley
+      organization: Cloudflare
+    date: 2026
+    seriesinfo:
+      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-01
+    refcontent: Work in Progress
 
 --- abstract
 
@@ -145,7 +154,7 @@ Post-quantum algorithm:
 : A DNSSEC algorithm that is intended to be secure against an attacker
   with a cryptographically relevant quantum computer, as well as one
   with only classical computers. This is the "post-quantum asymmetric
-  cryptographic algorithm" of {{Section 2 of !RFC9794}}.
+  cryptographic algorithm" of {{Section 2 of ?RFC9794}}.
 
 Traditional algorithm:
 : A DNSSEC algorithm whose security depends on integer factorisation,
@@ -155,8 +164,8 @@ Traditional algorithm:
 
 {{RFC9794}} notes other terms in use for the same distinction:
 "quantum-resistant" or "quantum-safe" for post-quantum algorithms,
-and "classical", "pre-quantum" or "quantum-vulnerable" for traditional
-ones. This document uses only "post-quantum" and "traditional".
+and "classical" or "conventional" for traditional ones. This document
+uses only "post-quantum" and "traditional".
 
 Stream transport:
 : DNS over TCP {{?RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over HTTPS
@@ -234,20 +243,15 @@ algorithm that uses an existing digest type, such as SHA-256, is such
 a value, so no registry software needs to understand the post-quantum
 algorithm itself.
 
-Automated DS maintenance using CDS and CDNSKEY {{?RFC7344}} follows
-the operational recommendations of {{?RFC10026}}, which accept a new
-DS RRset only if it provides a valid path using an algorithm and
-digest type that have reached a particular level in the "Use for
-DNSSEC Validation" columns of the relevant IANA registries
-({{Section 4.2.1 of RFC10026}}). New algorithms registered under the
-Specification Required policy start below that level
-({{Section 2.2 of !RFC9904}}). While
-a zone's DS RRset also contains a traditional algorithm that meets the
-condition, a DS RRset that adds a post-quantum algorithm passes the
-check. A DS
-RRset containing only post-quantum algorithms, as in {{phase4}}, would
-not, until the post-quantum algorithm's status in {{DNSKEY-IANA}}
-changes.
+Automated DS maintenance using CDS and CDNSKEY {{?RFC7344}} is
+subject to acceptance checks in {{?RFC10026}} that a newly assigned
+algorithm does not meet on its own. A DS RRset that adds a
+post-quantum algorithm alongside a traditional one passes them; one
+containing only post-quantum algorithms, as in {{phase4}}, does not
+until the algorithm's status in {{DNSKEY-IANA}} changes. Those checks
+need not be applied to DS data provisioned manually, for example
+through the EPP DS data interface, as described in {{Section 5.5.2
+of I-D.jabley-regext-allowable-dnssec-parameters}}.
 
 What it provides:
 : The ability for any zone to take part in the later phases, without
@@ -312,10 +316,9 @@ Action:
   attacker enable a local validation policy that requires a
   post-quantum signature for zones whose DS RRset, or trust anchor,
   includes a post-quantum algorithm that the validator supports,
-  following {{?I-D.jabley-dnsop-local-signing-algorithm-policy}}.
+  following {{I-D.jabley-dnsop-local-signing-algorithm-policy}}.
   Such resolvers query authoritative servers for those zones over a
-  stream transport, and report failures caused by the
-  policy with an Extended DNS Error {{?RFC8914}}.
+  stream transport.
 
 The policy departs from the guidance in {{Sections 5.4 and 5.11 of
 RFC6840}} that a validator accept any single valid path. That is the
@@ -334,7 +337,7 @@ to TCP at the authoritative servers for dual-signed zones, in
 proportion to the number of resolvers that opt in.
 
 A resolver that applies the policy and returns SERVFAIL because of
-it can say so using the Extended DNS Error defined in
+it can say so using the Extended DNS Error {{?RFC8914}} defined in
 {{I-D.jabley-dnsop-local-signing-algorithm-policy}}, so that a failure
 caused by the policy can be distinguished from one that would have
 occurred anyway.
@@ -389,7 +392,7 @@ Some preconditions are not under the zone operator's control:
   needs to reach the highest level, so that every conforming validator
   implements it.
 
-Either change requires Standards Action ({{Section 2.2 of RFC9904}}).
+Either change requires Standards Action ({{Section 2.2 of !RFC9904}}).
 
 What it provides:
 : Protection against a quantum-capable attacker for every validator
@@ -462,8 +465,8 @@ signed with every algorithm in a zone's DS RRset. That option is not
 the policy described in {{phase3}}: it applies to every algorithm,
 not only to post-quantum ones, and it treats responses from which
 signatures were omitted under {{I-D.jabley-dnsop-selective-rrsig}} as
-bogus. Operators considering such an option are referred to
-{{Section 5.11 of RFC6840}}.
+bogus. {{Section 4.1 of I-D.jabley-dnsop-selective-rrsig}} describes
+how implementations offering such an option can avoid that.
 
 ## Measurement
 
@@ -496,11 +499,10 @@ In summary:
   remaining algorithm, at the cost of leaving validators that do not
   support it without validation for the zone.
 
-A validation policy that is triggered by the presence of post-quantum
-signatures in a response, rather than by the authenticated DS RRset or
-trust anchor, provides no protection: an attacker able to forge
-traditional signatures can remove the post-quantum ones
-({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+The policy in {{phase3}} protects only because it is keyed on the
+authenticated DS RRset or trust anchor; a policy triggered by the
+signatures present in a response can be defeated by removing them
+({{phase3}}).
 
 A validator applying the policy in {{phase3}} is exposed to the costs
 listed in {{Section 5.4 of RFC6840}}, including the possibility that

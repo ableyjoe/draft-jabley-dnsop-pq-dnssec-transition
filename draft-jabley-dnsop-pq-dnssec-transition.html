@@ -1325,7 +1325,7 @@ an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
 (MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
 algorithm, or algorithms, are eventually used, and more than one might
 be. Whether a second post-quantum algorithm with a different
-mathematical basis is needed as a fallback (<span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span>, Action 3) is
+mathematical basis is needed as a fallback is
 also a question for other work. The plan can accommodate algorithms that need their own protocol
 mechanisms, such as the deduplication of signed ladders described in
 <span><a href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07#section-5.4" class="relref">Section 5.4</a> of [<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span>; those
@@ -1718,10 +1718,7 @@ remaining algorithm.<a href="#section-4.4-7.4.1" class="pilcrow">¶</a></p>
 <p id="section-5-1">Deployment experience, and the phases that provide it, can start
 anywhere in the namespace. Protection cannot. A validator's
 post-quantum protection for a name depends on every zone between its
-trust anchor and that name, and so it arrives from the top down.
-<span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> identifies the keys of the root zone and of top-level
-domains as the most valuable targets for an attacker, which is a
-further reason to start there.<a href="#section-5-1" class="pilcrow">¶</a></p>
+trust anchor and that name, and so it arrives from the top down.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2">For the root zone, the trust anchors published by IANA
 <span>[<a href="#RFC9718" class="cite xref">RFC9718</a>]</span> would need to include a post-quantum key, and validators
 would need to be configured with it, for example using automated
@@ -1729,8 +1726,7 @@ trust anchor updates <span>[<a href="#RFC5011" class="cite xref">RFC5011</a>]</s
 the timing of any change to the root zone's algorithms, are outside
 the scope of this document: they belong to IANA as operator of the
 root zone's key-signing key, with the consultation that has preceded
-previous changes to that key, and <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> notes ICANN's role in
-them. Until that happens, a validator applying
+previous changes to that key. Until that happens, a validator applying
 the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> can obtain protection only below a trust
 anchor configured locally for some other zone, which is rarely
 practical.<a href="#section-5-2" class="pilcrow">¶</a></p>
@@ -1766,9 +1762,7 @@ signed only with post-quantum algorithms often will too. Resolvers that
 want post-quantum protection use stream transports anyway
 (<a href="#phase3" class="auto internal xref">Section 4.3</a>), and encrypted transport between resolvers and
 authoritative servers <span>[<a href="#RFC9539" class="cite xref">RFC9539</a>]</span> adds confidentiality on the same
-path. <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Action 1) similarly encourages support for large
-responses over TCP and other transports, and observes that a move
-away from UDP would also reduce the attack traffic that UDP attracts.
+path.
 Omitting signatures from UDP responses (<a href="#phase2" class="auto internal xref">Section 4.2</a>) is a concession to
 resolvers that still depend on UDP during the transition, not a
 reason to keep depending on it.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
@@ -1829,8 +1823,7 @@ opted in, however, and say little about the validators that
 <a href="#phase4" class="auto internal xref">Section 4.4</a> needs measurement of the whole population of validators,
 for example with test zones signed only with the post-quantum
 algorithm, as in <span>[<a href="#INFER" class="cite xref">INFER</a>]</span>, and of the ability of the DNS to carry
-large responses, which <span>[<a href="#SAC137" class="cite xref">SAC137</a>]</span> (Action 5) asks the community to
-develop. Such measurement is outside the scope of this document.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
+large responses. Such measurement is outside the scope of this document.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

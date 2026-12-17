@@ -169,12 +169,12 @@ Table of Contents
    (MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
    algorithm, or algorithms, are eventually used, and more than one
    might be.  Whether a second post-quantum algorithm with a different
-   mathematical basis is needed as a fallback ([SAC137], Action 3) is
-   also a question for other work.  The plan can accommodate algorithms
-   that need their own protocol mechanisms, such as the deduplication of
-   signed ladders described in Section 5.4 of
-   [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec]; those mechanisms are a matter
-   for the documents that specify the algorithms.
+   mathematical basis is needed as a fallback is also a question for
+   other work.  The plan can accommodate algorithms that need their own
+   protocol mechanisms, such as the deduplication of signed ladders
+   described in Section 5.4 of [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec];
+   those mechanisms are a matter for the documents that specify the
+   algorithms.
 
    This document specifies no protocol changes and makes no requirements
    of its own.  Where requirements exist, they are in the documents
@@ -462,10 +462,7 @@ Table of Contents
    Deployment experience, and the phases that provide it, can start
    anywhere in the namespace.  Protection cannot.  A validator's post-
    quantum protection for a name depends on every zone between its trust
-   anchor and that name, and so it arrives from the top down.  [SAC137]
-   identifies the keys of the root zone and of top-level domains as the
-   most valuable targets for an attacker, which is a further reason to
-   start there.
+   anchor and that name, and so it arrives from the top down.
 
    For the root zone, the trust anchors published by IANA [RFC9718]
    would need to include a post-quantum key, and validators would need
@@ -474,10 +471,9 @@ Table of Contents
    any change to the root zone's algorithms, are outside the scope of
    this document: they belong to IANA as operator of the root zone's
    key-signing key, with the consultation that has preceded previous
-   changes to that key, and [SAC137] notes ICANN's role in them.  Until
-   that happens, a validator applying the policy in Section 4.3 can
-   obtain protection only below a trust anchor configured locally for
-   some other zone, which is rarely practical.
+   changes to that key.  Until that happens, a validator applying the
+   policy in Section 4.3 can obtain protection only below a trust anchor
+   configured locally for some other zone, which is rarely practical.
 
    The participants whose actions unlock protection for the most names
    are therefore the root zone operators and the operators of top-level
@@ -506,12 +502,9 @@ Table of Contents
    Resolvers that want post-quantum protection use stream transports
    anyway (Section 4.3), and encrypted transport between resolvers and
    authoritative servers [RFC9539] adds confidentiality on the same
-   path.  [SAC137] (Action 1) similarly encourages support for large
-   responses over TCP and other transports, and observes that a move
-   away from UDP would also reduce the attack traffic that UDP attracts.
-   Omitting signatures from UDP responses (Section 4.2) is a concession
-   to resolvers that still depend on UDP during the transition, not a
-   reason to keep depending on it.
+   path.  Omitting signatures from UDP responses (Section 4.2) is a
+   concession to resolvers that still depend on UDP during the
+   transition, not a reason to keep depending on it.
 
    Dual signing increases the size of zones in memory, of zone
    transfers, and of responses.  [I-D.jabley-dnsop-selective-rrsig]
@@ -559,8 +552,8 @@ Table of Contents
    Section 4.4 needs measurement of the whole population of validators,
    for example with test zones signed only with the post-quantum
    algorithm, as in [INFER], and of the ability of the DNS to carry
-   large responses, which [SAC137] (Action 5) asks the community to
-   develop.  Such measurement is outside the scope of this document.
+   large responses.  Such measurement is outside the scope of this
+   document.
 
 7.  Security Considerations
 

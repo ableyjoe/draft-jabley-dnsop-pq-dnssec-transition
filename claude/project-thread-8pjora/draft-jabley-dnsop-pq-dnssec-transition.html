@@ -1279,8 +1279,8 @@ before a cryptographically relevant quantum computer exists needs to
 start well before anyone can say when that will be.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3">Post-quantum signature algorithms have begun to be specified for
 DNSSEC. Examples include ML-DSA-44, algorithm 18
-<span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>, and SLH-DSA-MTL, algorithm 19
-<span>[<a href="#I-D.fregly-dnsop-slh-dsa-mtl-dnssec" class="cite xref">I-D.fregly-dnsop-slh-dsa-mtl-dnssec</a>]</span>. Such algorithms differ from
+<span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>, and MTL-ML-DSA-44, algorithm 19
+<span>[<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span>. Such algorithms differ from
 the traditional algorithms they are intended to replace in two ways
 that shape any transition:<a href="#section-1-3" class="pilcrow">¶</a></p>
 <ul class="normal">
@@ -1320,11 +1320,11 @@ not, provide.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <p id="section-1.1-1">This document is about the deployment of post-quantum algorithms in
 DNSSEC. It is not about the choice of algorithm. Where the text needs
 an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
-(SLH-DSA-MTL); nothing in the plan depends on which post-quantum
+(MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
 algorithm, or algorithms, are eventually used, and more than one might
 be. The plan can accommodate algorithms that need their own protocol
-mechanisms, such as the option for retrieving full signatures defined
-in <span><a href="https://datatracker.ietf.org/doc/html/draft-fregly-dnsop-slh-dsa-mtl-dnssec-06#section-6" class="relref">Section 6</a> of [<a href="#I-D.fregly-dnsop-slh-dsa-mtl-dnssec" class="cite xref">I-D.fregly-dnsop-slh-dsa-mtl-dnssec</a>]</span>; those
+mechanisms, such as the deduplication of signed ladders described in
+<span><a href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07#section-5.4" class="relref">Section 5.4</a> of [<a href="#I-D.kaizer-dnsop-ml-dsa-mtl-dnssec" class="cite xref">I-D.kaizer-dnsop-ml-dsa-mtl-dnssec</a>]</span>; those
 mechanisms are a matter for the documents that specify the algorithms.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">This document specifies no protocol changes and makes no requirements
 of its own. Where requirements exist, they are in the documents cited.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
@@ -1876,10 +1876,6 @@ in place when such a computer exists.<a href="#section-7-5" class="pilcrow">¶</
 <a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
-<dt id="I-D.fregly-dnsop-slh-dsa-mtl-dnssec">[I-D.fregly-dnsop-slh-dsa-mtl-dnssec]</dt>
-        <dd>
-<span class="refAuthor">Fregly, A.</span>, <span class="refAuthor">Harvey, J.</span>, <span class="refAuthor">Kaliski, B.</span>, and <span class="refAuthor">D. Wessels</span>, <span class="refTitle">"Stateless Hash-Based Signatures in Merkle Tree Ladder Mode (SLH-DSA-MTL) for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-fregly-dnsop-slh-dsa-mtl-dnssec-06</span>, <time datetime="2026-03-30" class="refDate">30 March 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-fregly-dnsop-slh-dsa-mtl-dnssec-06">https://datatracker.ietf.org/doc/html/draft-fregly-dnsop-slh-dsa-mtl-dnssec-06</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="I-D.ietf-dnsop-multi-alg-rules">[I-D.ietf-dnsop-multi-alg-rules]</dt>
         <dd>
 <span class="refAuthor">Huque, S.</span>, <span class="refAuthor">Thomassen, P.</span>, <span class="refAuthor">Dukhovni, V.</span>, <span class="refAuthor">Wessels, D.</span>, and <span class="refAuthor">C. Elmerot</span>, <span class="refTitle">"Multiple Algorithm Rules in DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-dnsop-multi-alg-rules-00</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-multi-alg-rules-00">https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-multi-alg-rules-00</a>&gt;</span>. </dd>
@@ -1895,6 +1891,10 @@ in place when such a computer exists.<a href="#section-7-5" class="pilcrow">¶</
 <dt id="I-D.jabley-regext-allowable-dnssec-parameters">[I-D.jabley-regext-allowable-dnssec-parameters]</dt>
         <dd>
 <span class="refAuthor">Abley, J.</span>, <span class="refTitle">"Acceptance of DNSSEC Parameters in EPP"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-jabley-regext-allowable-dnssec-parameters-02</span>, <time datetime="2026-12-16" class="refDate">16 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02">https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.kaizer-dnsop-ml-dsa-mtl-dnssec">[I-D.kaizer-dnsop-ml-dsa-mtl-dnssec]</dt>
+        <dd>
+<span class="refAuthor">Kaizer, A.</span>, <span class="refAuthor">Harvey, J.</span>, <span class="refAuthor">Kaliski, B.</span>, and <span class="refAuthor">S. Sheth</span>, <span class="refTitle">"Module-Lattice-Based Signatures with Merkle Tree Ladders (MTL-ML-DSA) for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07</span>, <time datetime="2026-12-16" class="refDate">16 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07">https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.westerbaan-dnssec-mldsa">[I-D.westerbaan-dnssec-mldsa]</dt>
         <dd>

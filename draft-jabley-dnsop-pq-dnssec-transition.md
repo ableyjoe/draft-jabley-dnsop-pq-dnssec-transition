@@ -170,7 +170,7 @@ an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
 (MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
 algorithm, or algorithms, are eventually used, and more than one might
 be. Whether a second post-quantum algorithm with a different
-mathematical basis is needed as a fallback ({{SAC137}}, Action 3) is
+mathematical basis is needed as a fallback is
 also a question for other work. The plan can accommodate algorithms that need their own protocol
 mechanisms, such as the deduplication of signed ladders described in
 {{Section 5.4 of I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}}; those
@@ -476,9 +476,6 @@ Deployment experience, and the phases that provide it, can start
 anywhere in the namespace. Protection cannot. A validator's
 post-quantum protection for a name depends on every zone between its
 trust anchor and that name, and so it arrives from the top down.
-{{SAC137}} identifies the keys of the root zone and of top-level
-domains as the most valuable targets for an attacker, which is a
-further reason to start there.
 
 For the root zone, the trust anchors published by IANA
 {{?RFC9718}} would need to include a post-quantum key, and validators
@@ -487,8 +484,7 @@ trust anchor updates {{?RFC5011}}. The procedures for doing so, and
 the timing of any change to the root zone's algorithms, are outside
 the scope of this document: they belong to IANA as operator of the
 root zone's key-signing key, with the consultation that has preceded
-previous changes to that key, and {{SAC137}} notes ICANN's role in
-them. Until that happens, a validator applying
+previous changes to that key. Until that happens, a validator applying
 the policy in {{phase3}} can obtain protection only below a trust
 anchor configured locally for some other zone, which is rarely
 practical.
@@ -520,9 +516,7 @@ signed only with post-quantum algorithms often will too. Resolvers that
 want post-quantum protection use stream transports anyway
 ({{phase3}}), and encrypted transport between resolvers and
 authoritative servers {{RFC9539}} adds confidentiality on the same
-path. {{SAC137}} (Action 1) similarly encourages support for large
-responses over TCP and other transports, and observes that a move
-away from UDP would also reduce the attack traffic that UDP attracts.
+path.
 Omitting signatures from UDP responses ({{phase2}}) is a concession to
 resolvers that still depend on UDP during the transition, not a
 reason to keep depending on it.
@@ -573,8 +567,7 @@ opted in, however, and say little about the validators that
 {{phase4}} needs measurement of the whole population of validators,
 for example with test zones signed only with the post-quantum
 algorithm, as in {{INFER}}, and of the ability of the DNS to carry
-large responses, which {{SAC137}} (Action 5) asks the community to
-develop. Such measurement is outside the scope of this document.
+large responses. Such measurement is outside the scope of this document.
 
 
 # Security Considerations

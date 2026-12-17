@@ -551,4 +551,10 @@ UDP responses changes.
 # Acknowledgments
 {:numbered="false"}
 
-TBD.
+Claude Code (Anthropic) was used in preparing this document: to
+explore ideas, to research prior work, to check statements about
+other documents and IANA registries, to check the document for
+internal consistency, to rearrange text for clarity, and to draft
+and edit text as directed by the author. Lumo Code was used for a
+further review before submission. The author reviewed the final text
+and is responsible for its content.

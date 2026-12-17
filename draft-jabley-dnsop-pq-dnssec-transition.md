@@ -1,0 +1,544 @@
+---
+title: "A Transition Plan for Post-Quantum DNSSEC"
+abbrev: "PQ DNSSEC Transition Plan"
+category: info
+
+docname: draft-jabley-dnsop-pq-dnssec-transition-latest
+submissiontype: IETF
+number:
+date:
+consensus: true
+v: 3
+area: "Operations and Management"
+workgroup: "Domain Name System Operations"
+keyword:
+ - dnssec
+ - post-quantum
+ - transition
+venue:
+  group: "Domain Name System Operations"
+  type: "Working Group"
+  mail: "dnsop@ietf.org"
+  arch: "https://mailarchive.ietf.org/arch/browse/dnsop/"
+  github: "ableyjoe/draft-jabley-dnsop-pq-dnssec-transition"
+  latest: "https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html"
+
+author:
+ -
+    fullname: Joe Abley
+    organization: Cloudflare
+    email: jabley@cloudflare.com
+
+normative:
+  DNSKEY-IANA:
+    title: DNS Security Algorithm Numbers
+    author:
+      org: IANA
+    target: https://www.iana.org/assignments/dns-sec-alg-numbers
+
+informative:
+  I-D.jabley-dnsop-selective-rrsig:
+    title: "Selective Inclusion of DNSSEC Signatures in Authoritative Responses"
+    author:
+      fullname: Joe Abley
+      organization: Cloudflare
+    date: 2026
+    seriesinfo:
+      Internet-Draft: draft-jabley-dnsop-selective-rrsig-00
+    refcontent: Work in Progress
+
+--- abstract
+
+The cryptographic algorithms in common use with DNSSEC are expected
+to be vulnerable to a cryptographically relevant quantum computer.
+Post-quantum signature algorithms have been assigned codepoints for
+use with DNSSEC, but they have much larger keys or signatures, are not
+widely supported by validators, and cannot simply replace the
+algorithms in use today without leaving most validators unable to
+authenticate anything. This document describes a pragmatic,
+incremental plan for moving DNSSEC to post-quantum algorithms using
+mechanisms that exist or are being proposed separately: acceptance of
+new algorithms by registries, dual signing with selective inclusion
+of signatures in responses, an opt-in validation policy for resolvers
+that want post-quantum protection, and the eventual retirement of
+classical algorithms. It is candid about what each phase does and
+does not protect against. The plan does not choose a post-quantum
+algorithm.
+
+--- middle
+
+# Introduction {#intro}
+
+The DNS Security Extensions (DNSSEC) are described in {{!RFC9364}}.
+The signature algorithms in common use with DNSSEC, RSA/SHA-256
+{{?RFC5702}} and ECDSA P-256 with SHA-256 {{?RFC6605}} among them, rely
+on the hardness of integer factorisation or of the elliptic curve
+discrete logarithm problem. A cryptographically relevant quantum
+computer would be able to recover private keys from the corresponding
+public keys, which are published in the DNS, and so to forge
+signatures that any validator would accept.
+
+Signatures do not suffer from the "harvest now, decrypt later" problem
+that motivates urgency for key exchange: a signature forged in future
+does not compromise data validated today. The urgency for DNSSEC comes
+instead from the time it takes to change a system with as many
+independent participants as the DNS. Previous algorithm transitions in
+DNSSEC have taken many years. A transition that is to be complete
+before a cryptographically relevant quantum computer exists needs to
+start well before anyone can say when that will be.
+
+Post-quantum signature algorithms have begun to be specified for
+DNSSEC. Examples include ML-DSA-44, algorithm 18
+{{?I-D.westerbaan-dnssec-mldsa}}, and SLH-DSA-MTL, algorithm 19
+{{?I-D.fregly-dnsop-slh-dsa-mtl-dnssec}}. Such algorithms differ from
+the classical algorithms they are intended to replace in two ways
+that shape any transition:
+
+* Their keys or signatures, or both, are large. An ML-DSA-44 public
+  key is 1312 octets and a signature is 2420 octets
+  ({{Sections 3 and 4 of I-D.westerbaan-dnssec-mldsa}}), compared with
+  64 octets for each in ECDSA P-256.
+
+* Few validators support them. A validator that supports none of the
+  algorithms in a zone's DS RRset treats the zone as unsigned
+  ({{Section 5.2 of !RFC4035}}, {{Section 5.2 of !RFC6840}}). A zone
+  that replaced its classical algorithm with a post-quantum algorithm
+  today would lose DNSSEC protection for nearly every validator.
+
+The obvious consequence is that zones will need to be signed with both
+a classical and a post-quantum algorithm for an extended period. The
+less obvious consequence is that dual signing, by itself, provides no
+protection against a quantum-capable attacker: validators accept any
+valid path to a trust anchor ({{Section 5.11 of RFC6840}}), and an
+attacker able to forge classical signatures can remove the
+post-quantum ones ({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+
+This document describes a plan that accepts those constraints. It
+assembles mechanisms that are specified, or proposed, in other
+documents into a sequence of phases, each of which can be started
+without waiting for every participant in the DNS to act, and each of
+which leaves existing validators working as they do today. For each
+phase it describes what the phase requires and what it does, and does
+not, provide.
+
+## Scope {#scope}
+
+This document is about the deployment of post-quantum algorithms in
+DNSSEC. It is not about the choice of algorithm. Where the text needs
+an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
+(SLH-DSA-MTL); nothing in the plan depends on which post-quantum
+algorithm, or algorithms, are eventually used, and more than one might
+be. The plan can accommodate algorithms that need their own protocol
+mechanisms, such as the option for retrieving full signatures defined
+in {{Section 6 of I-D.fregly-dnsop-slh-dsa-mtl-dnssec}}; those
+mechanisms are a matter for the documents that specify the algorithms.
+
+This document specifies no protocol changes and makes no requirements
+of its own. Where requirements exist, they are in the documents cited.
+
+
+# Conventions and Definitions
+
+This document uses DNS terminology defined in {{!RFC9499}}.
+
+Classical algorithm:
+: A DNSSEC algorithm whose security depends on problems that a
+  cryptographically relevant quantum computer is expected to be able
+  to solve, such as RSA, ECDSA and EdDSA.
+
+Post-quantum algorithm:
+: A DNSSEC algorithm that is believed to be secure against an attacker
+  with a cryptographically relevant quantum computer.
+
+Stream transport:
+: DNS over TCP {{?RFC7766}}, DNS over TLS {{?RFC7858}}, DNS over HTTPS
+  {{?RFC8484}}, DNS over QUIC {{?RFC9250}}, or any other transport for
+  DNS messages other than UDP.
+
+Post-quantum chain of trust:
+: For a given name, a chain of trust from a trust anchor to the zone
+  containing that name in which the trust anchor and every DS RRset
+  include a post-quantum algorithm, and every zone in the chain is
+  signed with that algorithm.
+
+
+# Goals and Constraints {#goals}
+
+The plan in {{phases}} is designed around the following goals.
+
+No flag day:
+: Each phase can be undertaken by the participants it concerns
+  (registries, zone operators, authoritative server operators,
+  resolver operators and implementers) independently, and at their own
+  pace.
+
+No collateral damage:
+: Validators that do not support post-quantum algorithms, or that do
+  not choose to rely on them, continue to validate every zone exactly
+  as they do today, with the same results. No zone becomes bogus or
+  insecure for such a validator as a side effect of the plan, until
+  the final phase.
+
+Protection for those who want it:
+: A resolver operator that wants protection against a quantum-capable
+  attacker, and is prepared to accept its costs, can obtain it for
+  names with a post-quantum chain of trust, without waiting for
+  anybody else.
+
+Bounded response sizes:
+: Post-quantum signatures are not sent over UDP to resolvers that
+  cannot use them and cannot receive large responses.
+
+Algorithm neutrality:
+: No phase depends on a particular post-quantum algorithm
+  ({{scope}}).
+
+
+# Phases of the Transition {#phases}
+
+The phases below are described in the order in which they are expected
+to begin. They overlap: later phases can start for some zones and
+resolvers while earlier phases are still under way elsewhere. Only the
+last phase depends on the others being substantially complete.
+
+Before any of them, a post-quantum algorithm needs a codepoint in
+{{DNSKEY-IANA}}, and implementations in signing software and in at
+least some validators. That work is outside this plan.
+
+## Phase 1: Registries Accept New Algorithms {#phase1}
+
+Action:
+: Registries and registrars accept DS records for post-quantum
+  algorithms through the Extensible Provisioning Protocol (EPP)
+  {{?RFC5910}}, following
+  {{?I-D.jabley-regext-allowable-dnssec-parameters}}.
+
+A child zone cannot signal a post-quantum algorithm to validators
+until its parent publishes a DS record for it. Many registries and
+registrars restrict the algorithms they accept, and those restrictions
+are inconsistent and often unpublished. A DNS operator that signs
+zones under many top-level domains cannot plan a transition without
+knowing that its DS records will be accepted.
+{{I-D.jabley-regext-allowable-dnssec-parameters}} recommends that a
+registry accept any algorithm in {{DNSKEY-IANA}} that it can store and
+publish without implementing anything new. A DS record for a new
+algorithm that uses an existing digest type, such as SHA-256, is such
+a value, so no registry software needs to understand the post-quantum
+algorithm itself.
+
+Automated DS maintenance using CDS and CDNSKEY {{?RFC7344}} follows
+the operational recommendations of {{?RFC10026}}, which accept a new
+DS RRset only if it provides a valid path using an algorithm and
+digest type that have reached a particular level in the "Use for
+DNSSEC Validation" columns of the relevant IANA registries
+({{Section 4.2.1 of RFC10026}}). New algorithms registered under the
+Specification Required policy start below that level
+({{Section 2.2 of !RFC9904}}). While
+a zone's DS RRset also contains a classical algorithm that meets the
+condition, a DS RRset that adds a post-quantum algorithm passes the
+check. A DS
+RRset containing only post-quantum algorithms, as in {{phase4}}, would
+not, until the post-quantum algorithm's status in {{DNSKEY-IANA}}
+changes.
+
+What it provides:
+: The ability for any zone to take part in the later phases, without
+  negotiating with each registry separately.
+
+What it does not provide:
+: Any protection, by itself.
+
+## Phase 2: Dual Signing with Selective Inclusion {#phase2}
+
+Action:
+: Zone operators add a post-quantum algorithm to their zones alongside
+  the classical algorithm, and publish DS records for both. Operators
+  of authoritative servers omit post-quantum signatures from UDP
+  responses to resolvers that cannot receive them, following
+  {{I-D.jabley-dnsop-selective-rrsig}}.
+
+Adding an algorithm to a zone is an algorithm rollover that stops
+before the old algorithm is removed. The procedure and timing
+considerations in {{Section 4.1.4 of ?RFC6781}} apply: signatures
+with the new algorithm are published first, then the DNSKEY, then the
+DS. The zone remains signed with every algorithm in its DNSKEY RRset,
+as {{Section 5.11 of RFC6840}} requires.
+
+A dual-signed zone produces responses that are larger than today's by
+roughly the size of one post-quantum signature per RRset, and by
+several such signatures for negative responses. Most validators cannot
+use those signatures, and many resolvers, and the networks they sit
+behind, do not reliably receive large responses over UDP
+{{?RFC9715}}. {{I-D.jabley-dnsop-selective-rrsig}} allows an
+authoritative server to omit signatures from UDP responses, provided
+that each RRset keeps a signature from an algorithm that every
+conforming validator implements and that appears in the zone's DS
+RRset. In this phase that means the post-quantum signatures can be
+omitted and the classical ones cannot. Responses sent over a stream
+transport always carry every signature.
+
+The parent zones matter as much as the children. A DS RRset is signed
+by the parent, so a child's post-quantum DS record is only as
+trustworthy as the parent's signature over it ({{order}}). Top-level
+domain registries and the root zone operators need to dual-sign their
+own zones for any child zone to have a post-quantum chain of trust.
+
+What it provides:
+: Operational experience with post-quantum keys and signatures in
+  signers, authoritative servers, zone distribution and provisioning
+  systems; the post-quantum half of the post-quantum chain of trust
+  that {{phase3}} depends on; and a population of signed data on which
+  validator implementations can be tested.
+
+What it does not provide:
+: Any protection against a quantum-capable attacker. Every validator
+  still accepts the classical signatures
+  ({{Section 5.11 of RFC6840}}), and an attacker able to forge them
+  can remove the post-quantum signatures, as an authoritative server
+  following {{I-D.jabley-dnsop-selective-rrsig}} might do anyway.
+
+## Phase 3: Validators Opt In to Post-Quantum Protection {#phase3}
+
+Action:
+: Resolver operators who want protection against a quantum-capable
+  attacker enable a local validation policy that requires a
+  post-quantum signature for zones whose DS RRset, or trust anchor,
+  includes a post-quantum algorithm that the validator supports,
+  following {{?I-D.jabley-dnsop-local-signing-algorithm-policy}}.
+  Such resolvers query authoritative servers for those zones over a
+  stream transport, and report failures caused by the
+  policy with an Extended DNS Error {{?RFC8914}}.
+
+The policy departs from the guidance in {{Sections 5.4 and 5.11 of
+RFC6840}} that a validator accept any single valid path. That is the
+point of it. Keying the policy on the authenticated DS RRset, rather
+than on the signatures present in a response, means that the absence
+of a post-quantum signature is detected rather than silently accepted
+({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+
+A resolver applying the policy needs every post-quantum signature,
+and will not get them in UDP responses from servers that omit them
+under {{phase2}}. It obtains them over a stream transport, either by
+default for zones whose DS RRset includes a post-quantum algorithm, or
+by retrying a query on receiving the Extended DNS Error defined in
+{{I-D.jabley-dnsop-selective-rrsig}}. This shifts some load from UDP
+to TCP at the authoritative servers for dual-signed zones, in
+proportion to the number of resolvers that opt in.
+
+A resolver that applies the policy and returns SERVFAIL because of
+it can say so using the Extended DNS Error defined in
+{{I-D.jabley-dnsop-local-signing-algorithm-policy}}, so that a failure
+caused by the policy can be distinguished from one that would have
+occurred anyway.
+
+What it provides:
+: Protection against forged classical signatures, for clients of
+  resolvers that apply the policy, for names that have a post-quantum
+  chain of trust.
+
+What it does not provide:
+: Protection for names without a post-quantum chain of trust. If any
+  zone in the chain, from the trust anchor down, is signed only with
+  classical algorithms, an attacker able to forge its signatures can
+  forge a DS RRset for the zone below that omits the post-quantum
+  algorithm, and the policy never applies. While the root zone and a
+  top-level domain are signed only with classical algorithms, this
+  phase protects nothing beneath them, however carefully the zones
+  below are signed. Nor does it protect clients of resolvers that do
+  not apply the policy.
+
+## Phase 4: Retirement of Classical Algorithms {#phase4}
+
+Action:
+: Zone operators remove classical algorithms from their DS RRsets and
+  then from their zones, completing the algorithm rollover begun in
+  {{phase2}}.
+
+Once a zone's DS RRset contains only post-quantum algorithms, every
+validator that supports one of them gets post-quantum protection for
+the zone, whether or not it applies the policy in {{phase3}}, and the
+downgrade described in {{phase2}} is no longer possible. Responses
+become smaller than in the dual-signed phases, though larger than
+today's.
+
+The cost is borne by validators that do not support any of the
+remaining algorithms, which will treat the zone as unsigned
+({{Section 5.2 of RFC4035}}). This phase is therefore appropriate for
+a zone only when that cost is acceptable to its operator, which in
+practice means when support for the post-quantum algorithm among
+validators is comparable to support for the classical algorithm it
+replaces.
+
+Some preconditions are not under the zone operator's control:
+
+* For DS automation to continue to work, the post-quantum algorithm's
+  "Use for DNSSEC Validation" value in {{DNSKEY-IANA}} needs to reach
+  the level that {{Section 4.2.1 of RFC10026}} looks for ({{phase1}}).
+
+* For {{I-D.jabley-dnsop-selective-rrsig}} to remain useful, for
+  example to omit classical signatures during the rollover, the
+  post-quantum algorithm's "Implement for DNSSEC Validation" value
+  needs to reach the highest level, so that every conforming validator
+  implements it.
+
+Either change requires Standards Action ({{Section 2.2 of RFC9904}}).
+
+What it provides:
+: Protection against a quantum-capable attacker for every validator
+  that supports the remaining algorithm, for names with a post-quantum
+  chain of trust.
+
+What it does not provide:
+: Any validation at all for validators that do not support the
+  remaining algorithm.
+
+
+# Order of Deployment in the Namespace {#order}
+
+Deployment experience, and the phases that provide it, can start
+anywhere in the namespace. Protection cannot. A validator's
+post-quantum protection for a name depends on every zone between its
+trust anchor and that name, and so it arrives from the top down.
+
+For the root zone, the trust anchors published by IANA
+{{?RFC9718}} would need to include a post-quantum key, and validators
+would need to be configured with it. The procedures for doing so, and
+the timing of any change to the root zone's algorithms, are outside
+the scope of this document. Until that happens, a validator applying
+the policy in {{phase3}} can obtain protection only below a trust
+anchor configured locally for some other zone, which is rarely
+practical.
+
+The participants whose actions unlock protection for the most names
+are therefore the root zone operators and the operators of top-level
+domains, and the most useful early deployments of {{phase2}} are in
+those zones. Phase 1 matters to them too: a top-level domain registry
+that cannot publish a DS record for a post-quantum algorithm in its
+own zone cannot pass protection on to its children, and one that
+cannot accept such records from its registrars has nothing to pass on.
+
+This ordering does not mean that zones lower in the tree have to
+wait. Zone operators that start {{phase2}} early accumulate
+experience, find implementation problems while they are cheap to fix,
+and will already have post-quantum DS records in place when their
+parents are ready.
+
+
+# Operational Considerations
+
+## Response Sizes and Transport
+
+Dual signing increases the size of zones in memory, of zone
+transfers, and of responses. {{I-D.jabley-dnsop-selective-rrsig}}
+limits the effect on UDP responses to resolvers that cannot receive
+them, but cannot reduce the size of the DNSKEY RRset, which includes
+the post-quantum public keys and is always signed as a whole.
+
+Resolvers that opt in to {{phase3}} send more queries over stream
+transports. Operators of authoritative servers for dual-signed zones
+should expect TCP traffic to grow as such resolvers become more
+common, and to provision for it {{RFC7766}}.
+
+## Multi-Signer and Outsourced Signing
+
+Where a zone is served by more than one provider, each signing
+independently {{?RFC8901}}, every provider needs to support the
+post-quantum algorithm before it can be added to the zone. Where
+signing is outsourced, the zone operator may not be able to choose
+when its zone enters {{phase2}}.
+
+## Validator Configuration Options
+
+Some validators offer an option to require that every RRset be
+signed with every algorithm in a zone's DS RRset. That option is not
+the policy described in {{phase3}}: it applies to every algorithm,
+not only to post-quantum ones, and it treats responses from which
+signatures were omitted under {{I-D.jabley-dnsop-selective-rrsig}} as
+bogus. Operators considering such an option are referred to
+{{Section 5.11 of RFC6840}}.
+
+## Measurement
+
+Decisions about when a zone can move to {{phase4}}, and about when an
+algorithm's status in {{DNSKEY-IANA}} should change, depend on
+knowing how many validators support the algorithm. The Extended DNS
+Errors defined in {{I-D.jabley-dnsop-selective-rrsig}} and
+{{I-D.jabley-dnsop-local-signing-algorithm-policy}}, and the rate at
+which resolvers retry queries over stream transports, give operators
+of authoritative servers and resolvers some indication of the
+progress of {{phase3}}. Measurement of validator support for
+algorithms is otherwise outside the scope of this document.
+
+
+# Security Considerations
+
+The protection that each phase provides is described in {{phases}}.
+In summary:
+
+* Phases 1 and 2 provide no protection against a quantum-capable
+  attacker. Their value is in preparing for phases 3 and 4.
+
+* Phase 3 protects only clients of validators that apply the policy
+  in {{I-D.jabley-dnsop-local-signing-algorithm-policy}}, and only for
+  names with a post-quantum chain of trust. While the zones above a
+  name, including the root zone, are signed only with classical
+  algorithms, it protects nothing below them.
+
+* Phase 4 removes the downgrade for every validator that supports the
+  remaining algorithm, at the cost of leaving validators that do not
+  support it without validation for the zone.
+
+A validation policy that is triggered by the presence of post-quantum
+signatures in a response, rather than by the authenticated DS RRset or
+trust anchor, provides no protection: an attacker able to forge
+classical signatures can remove the post-quantum ones
+({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+
+A validator applying the policy in {{phase3}} is exposed to the costs
+listed in {{Section 5.4 of RFC6840}}, including the possibility that
+an attacker able to modify responses can insert invalid post-quantum
+signatures and cause authentic data to be treated as bogus.
+
+Classical public keys are published in the DNS, so an attacker who
+obtains a cryptographically relevant quantum computer does not need to
+have collected anything in advance. From that moment, such an attacker
+could recover the private keys of any zone that still has a classical
+algorithm in its DS RRset, and forge data in that zone and below it,
+as seen by any validator that does not apply the policy in {{phase3}}.
+Only removing the classical algorithm from the DS RRset ({{phase4}}),
+or the policy in {{phase3}} for the validators that apply it, closes
+that exposure. The value of this plan is limited by how much of it is
+in place when such a computer exists.
+
+
+# IANA Considerations
+
+This document has no IANA actions.
+
+
+--- back
+
+# Summary of Phases {#summary}
+
+| Phase | Action | Who acts | Protection |
+|:------|:-------|:---------|:-----------|
+| 1 | Accept DS records for new algorithms in EPP | Registries, registrars | None |
+| 2 | Dual sign; omit PQ signatures over UDP where needed | Zone and server operators | None |
+| 3 | Require PQ signatures where the DS RRset signals them; use TCP | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
+| 4 | Remove classical algorithms from the DS RRset | Zone operators | All validators that support the PQ algorithm; others lose validation |
+{: title="Summary of the transition phases"}
+
+
+# Relationship to Other Work {#related}
+
+{{?I-D.ietf-dnsop-multi-alg-rules}} relaxes the requirement that a
+zone be signed with every algorithm in its DS RRset, in some
+circumstances. This plan does not depend on it: zones in {{phase2}}
+are fully signed with every algorithm, and only the composition of
+UDP responses changes.
+
+
+# Acknowledgments
+{:numbered="false"}
+
+TBD.

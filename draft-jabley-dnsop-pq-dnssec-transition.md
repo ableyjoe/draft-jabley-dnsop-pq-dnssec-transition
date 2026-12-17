@@ -37,6 +37,36 @@ normative:
     target: https://www.iana.org/assignments/dns-sec-alg-numbers
 
 informative:
+  SAC137:
+    title: "Preparing DNSSEC for Post-Quantum Cryptography"
+    author:
+      org: ICANN Security and Stability Advisory Committee
+    date: 2026-12-11
+    refcontent: SSAC Report SAC137
+    target: https://itp.cdn.icann.org/en/files/publications/sac-137-11-12-2026-en.pdf
+  DNSOPS-THREAD:
+    title: "Question about DNSSEC Algorithm Support in Domain Registries, Registrars"
+    author:
+      fullname: Joe Abley
+    date: 2026-10-19
+    refcontent: message to the dns-operations mailing list
+    target: https://lists.dns-oarc.net/pipermail/dns-operations/2026-October/023189.html
+  INFER:
+    title: "Infer, Don't Negotiate: Unilateral ML-Based Cipher Selection for DNSSEC"
+    author:
+      - fullname: Stefan Schmid
+      - fullname: Haya Schulmann
+      - fullname: Juan Vanerio
+      - fullname: Michael Waidner
+    date: 2026-11
+    seriesinfo:
+      DOI: 10.1145/3847290.3859949
+    refcontent: ACM Workshop on Hot Topics in Networks (HotNets '26)
+  UNBOUND-CONF:
+    title: "unbound.conf(5)"
+    author:
+      org: NLnet Labs
+    target: https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html
   I-D.jabley-dnsop-selective-rrsig:
     title: "Selective Inclusion of DNSSEC Signatures in Authoritative Responses"
     author:
@@ -94,7 +124,9 @@ instead from the time it takes to change a system with as many
 independent participants as the DNS. Previous algorithm transitions in
 DNSSEC have taken many years. A transition that is to be complete
 before a cryptographically relevant quantum computer exists needs to
-start well before anyone can say when that will be.
+start well before anyone can say when that will be. {{SAC137}} reaches
+the same conclusion, and observes that the time available may not be
+set by progress in quantum computing alone.
 
 Post-quantum signature algorithms have begun to be specified for
 DNSSEC. Examples include ML-DSA-44, algorithm 18
@@ -137,7 +169,9 @@ DNSSEC. It is not about the choice of algorithm. Where the text needs
 an example it uses algorithm 18 (ML-DSA-44) or algorithm 19
 (MTL-ML-DSA-44); nothing in the plan depends on which post-quantum
 algorithm, or algorithms, are eventually used, and more than one might
-be. The plan can accommodate algorithms that need their own protocol
+be. Whether a second post-quantum algorithm with a different
+mathematical basis is needed as a fallback ({{SAC137}}, Action 3) is
+also a question for other work. The plan can accommodate algorithms that need their own protocol
 mechanisms, such as the deduplication of signed ladders described in
 {{Section 5.4 of I-D.kaizer-dnsop-ml-dsa-mtl-dnssec}}; those
 mechanisms are a matter for the documents that specify the algorithms.
@@ -206,6 +240,12 @@ Bounded response sizes:
 : Post-quantum signatures are not sent over UDP to resolvers that
   cannot use them and cannot receive large responses.
 
+Stream transports first:
+: Complete DNSSEC responses are always available over stream
+  transports, and resolvers that want post-quantum protection use
+  them. UDP is treated as best-effort support for older resolvers,
+  not as the path on which the transition depends ({{transport}}).
+
 Algorithm neutrality:
 : No phase depends on a particular post-quantum algorithm
   ({{scope}}).
@@ -233,7 +273,7 @@ Action:
 A child zone cannot signal a post-quantum algorithm to validators
 until its parent publishes a DS record for it. Many registries and
 registrars restrict the algorithms they accept, and those restrictions
-are inconsistent and often unpublished. A DNS operator that signs
+are inconsistent and often unpublished {{DNSOPS-THREAD}}. A DNS operator that signs
 zones under many top-level domains cannot plan a transition without
 knowing that its DS records will be accepted.
 {{I-D.jabley-regext-allowable-dnssec-parameters}} recommends that a
@@ -241,7 +281,9 @@ registry accept any algorithm in {{DNSKEY-IANA}} that it can store and
 publish without implementing anything new. A DS record for a new
 algorithm that uses an existing digest type, such as SHA-256, is such
 a value, so no registry software needs to understand the post-quantum
-algorithm itself.
+algorithm itself. {{SAC137}} (Recommendation 1) recommends that ICANN
+work with generic top-level domain registries and registrars to the
+same end.
 
 Automated DS maintenance using CDS and CDNSKEY {{?RFC7344}} is
 subject to acceptance checks in {{?RFC10026}} that a newly assigned
@@ -318,7 +360,7 @@ Action:
   includes a post-quantum algorithm that the validator supports,
   following {{I-D.jabley-dnsop-local-signing-algorithm-policy}}.
   Such resolvers query authoritative servers for those zones over a
-  stream transport.
+  stream transport, encrypted where available {{?RFC9539}}.
 
 The policy departs from the guidance in {{Sections 5.4 and 5.11 of
 RFC6840}} that a validator accept any single valid path. That is the
@@ -326,6 +368,18 @@ point of it. Keying the policy on the authenticated DS RRset, rather
 than on the signatures present in a response, means that the absence
 of a post-quantum signature is detected rather than silently accepted
 ({{Section 7.2 of I-D.westerbaan-dnssec-mldsa}}).
+
+The policy is described as local policy, not specified as a change to
+the validation rules in {{RFC6840}}, although {{SAC137}} (Action 2)
+asks the IETF for such a specification. It is too early to know which
+post-quantum algorithms will succeed, or whether zones at the end of
+the transition will be signed with one algorithm or with several; a
+zone signed with two post-quantum algorithms is exposed to the same
+downgrade between them if one is broken. The policy is an interim
+measure, to provide operational experience on which a general approach
+to algorithm downgrade can later be based. During the transition,
+exposure to downgrade is one more consequence of continuing to rely on
+traditional algorithms, which the plan as a whole is intended to end.
 
 A resolver applying the policy needs every post-quantum signature,
 and will not get them in UDP responses from servers that omit them
@@ -370,7 +424,8 @@ validator that supports one of them gets post-quantum protection for
 the zone, whether or not it applies the policy in {{phase3}}, and the
 downgrade described in {{phase2}} is no longer possible. Responses
 become smaller than in the dual-signed phases, though larger than
-today's.
+today's, and many will not fit in UDP; resolvers that cannot use a
+stream transport for them will not get them ({{transport}}).
 
 The cost is borne by validators that do not support any of the
 remaining algorithms, which will treat the zone as unsigned
@@ -378,7 +433,9 @@ remaining algorithms, which will treat the zone as unsigned
 a zone only when that cost is acceptable to its operator, which in
 practice means when support for the post-quantum algorithm among
 validators is comparable to support for the traditional algorithm it
-replaces.
+replaces. Such support is slow to arrive: in 2026, 85% of validating
+resolvers measured in {{INFER}} supported Ed25519, standardised for
+DNSSEC in 2017 {{?RFC8080}}, and 22% supported Ed448.
 
 Some preconditions are not under the zone operator's control:
 
@@ -410,12 +467,19 @@ Deployment experience, and the phases that provide it, can start
 anywhere in the namespace. Protection cannot. A validator's
 post-quantum protection for a name depends on every zone between its
 trust anchor and that name, and so it arrives from the top down.
+{{SAC137}} identifies the keys of the root zone and of top-level
+domains as the most valuable targets for an attacker, which is a
+further reason to start there.
 
 For the root zone, the trust anchors published by IANA
 {{?RFC9718}} would need to include a post-quantum key, and validators
-would need to be configured with it. The procedures for doing so, and
+would need to be configured with it, for example using automated
+trust anchor updates {{?RFC5011}}. The procedures for doing so, and
 the timing of any change to the root zone's algorithms, are outside
-the scope of this document. Until that happens, a validator applying
+the scope of this document: they belong to IANA as operator of the
+root zone's key-signing key, with the consultation that has preceded
+previous changes to that key, and {{SAC137}} notes ICANN's role in
+them. Until that happens, a validator applying
 the policy in {{phase3}} can obtain protection only below a trust
 anchor configured locally for some other zone, which is rarely
 practical.
@@ -437,7 +501,22 @@ parents are ready.
 
 # Operational Considerations
 
-## Response Sizes and Transport
+## Response Sizes and Transport {#transport}
+
+This plan treats stream transports as the path on which DNSSEC with
+post-quantum algorithms depends, and UDP as best-effort support for
+resolvers that have not moved to them. Dual-signed responses often
+exceed what can be carried reliably over UDP, and responses from zones
+signed only with post-quantum algorithms often will too. Resolvers that
+want post-quantum protection use stream transports anyway
+({{phase3}}), and encrypted transport between resolvers and
+authoritative servers {{RFC9539}} adds confidentiality on the same
+path. {{SAC137}} (Action 1) similarly encourages support for large
+responses over TCP and other transports, and observes that a move
+away from UDP would also reduce the attack traffic that UDP attracts.
+Omitting signatures from UDP responses ({{phase2}}) is a concession to
+resolvers that still depend on UDP during the transition, not a
+reason to keep depending on it.
 
 Dual signing increases the size of zones in memory, of zone
 transfers, and of responses. {{I-D.jabley-dnsop-selective-rrsig}}
@@ -461,7 +540,9 @@ when its zone enters {{phase2}}.
 ## Validator Configuration Options
 
 Some validators offer an option to require that every RRset be
-signed with every algorithm in a zone's DS RRset. That option is not
+signed with every algorithm in a zone's DS RRset, such as the
+"harden-algo-downgrade" option of Unbound {{UNBOUND-CONF}}, which is
+off by default. That option is not
 the policy described in {{phase3}}: it applies to every algorithm,
 not only to post-quantum ones, and it treats responses from which
 signatures were omitted under {{I-D.jabley-dnsop-selective-rrsig}} as
@@ -477,8 +558,14 @@ Errors defined in {{I-D.jabley-dnsop-selective-rrsig}} and
 {{I-D.jabley-dnsop-local-signing-algorithm-policy}}, and the rate at
 which resolvers retry queries over stream transports, give operators
 of authoritative servers and resolvers some indication of the
-progress of {{phase3}}. Measurement of validator support for
-algorithms is otherwise outside the scope of this document.
+progress of {{phase3}}. They only show resolvers that have already
+opted in, however, and say little about the validators that
+{{phase4}} would leave without validation. Deciding when to move to
+{{phase4}} needs measurement of the whole population of validators,
+for example with test zones signed only with the post-quantum
+algorithm, as in {{INFER}}, and of the ability of the DNS to carry
+large responses, which {{SAC137}} (Action 5) asks the community to
+develop. Such measurement is outside the scope of this document.
 
 
 # Security Considerations
@@ -503,6 +590,12 @@ The policy in {{phase3}} protects only because it is keyed on the
 authenticated DS RRset or trust anchor; a policy triggered by the
 signatures present in a response can be defeated by removing them
 ({{phase3}}).
+
+Protection against downgrade is for validators that choose it, and
+they obtain every signature over a stream transport. Validators that
+rely on UDP, and that may receive responses from which post-quantum
+signatures were omitted, accept traditional signatures in any case,
+and lose nothing they would otherwise have had.
 
 A validator applying the policy in {{phase3}} is exposed to the costs
 listed in {{Section 5.4 of RFC6840}}, including the possibility that
@@ -552,9 +645,9 @@ UDP responses changes.
 {:numbered="false"}
 
 Claude Code (Anthropic) was used in preparing this document: to
-explore ideas, to research prior work, to check statements about
-other documents and IANA registries, to check the document for
-internal consistency, to rearrange text for clarity, and to draft
-and edit text as directed by the author. Lumo Code was used for a
-further review before submission. The author reviewed the final text
-and is responsible for its content.
+explore ideas, to research prior work, to check statements about other
+documents and IANA registries, to check the document for internal
+consistency, to rearrange text for clarity, and to draft and edit text
+as directed by the author. Lumo (Lumo Max 2.0) was used for an
+independent review of the document before submission. The author
+reviewed the final text and is responsible for its content.

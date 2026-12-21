@@ -4,16 +4,16 @@
 
 This is the working area for the individual Internet-Draft, "A Transition Plan for Post-Quantum DNSSEC".
 
-* [Editor's Copy](https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/#go.draft-jabley-dnsop-pq-dnssec-transition.html)
+* [Editor's Copy](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/#go.draft-jabley-dnsop-pq-dnssec-transition.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-jabley-dnsop-pq-dnssec-transition)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-pq-dnssec-transition)
-* [Compare Editor's Copy to Individual Draft](https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/#go.draft-jabley-dnsop-pq-dnssec-transition.diff)
+* [Compare Editor's Copy to Individual Draft](https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/#go.draft-jabley-dnsop-pq-dnssec-transition.diff)
 
 
 ## Contributing
 
 See the
-[guidelines for contributions](https://github.com/ableyjoe/draft-jabley-dnsop-pq-dnssec-transition/blob/main/CONTRIBUTING.md).
+[guidelines for contributions](https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-transition/blob/main/CONTRIBUTING.md).
 
 The contributing file also has tips on how to make contributions, if you
 don't already know how to do that.

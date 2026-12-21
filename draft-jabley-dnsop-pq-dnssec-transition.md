@@ -141,7 +141,7 @@ that shape any transition:
   96 octets for each in ECDSA P-384 with SHA-384 ({{RFC6605}}).
 
 * Few validators support them. A validator that supports none of the
-  algorithms in a zone's DS RRset treats the zone as unsigned
+  algorithms in a zone's DS RRSet treats the zone as unsigned
   ({{Section 5.2 of !RFC4035}}, {{Section 5.2 of !RFC6840}}). A zone
   that replaced its traditional algorithm with a post-quantum algorithm
   today would lose DNSSEC protection for nearly every validator.
@@ -208,7 +208,7 @@ Stream transport:
 
 Post-quantum chain of trust:
 : For a given name, a chain of trust from a trust anchor to the zone
-  containing that name in which the trust anchor and every DS RRset
+  containing that name in which the trust anchor and every DS RRSet
   include a post-quantum algorithm, and every zone in the chain is
   signed with that algorithm.
 
@@ -297,7 +297,7 @@ same end.
 
 Automated DS maintenance using CDS and CDNSKEY {{?RFC7344}} is
 subject to acceptance checks in {{?RFC10026}} that a newly assigned
-algorithm does not meet on its own. A DS RRset that adds a
+algorithm does not meet on its own. A DS RRSet that adds a
 post-quantum algorithm alongside a traditional one passes them; one
 containing only post-quantum algorithms, as in {{phase4}}, does not
 until the algorithm's status in {{DNSKEY-IANA}} changes. Those checks
@@ -325,23 +325,23 @@ Adding an algorithm to a zone is an algorithm rollover that stops
 before the old algorithm is removed. The procedure and timing
 considerations in {{Section 4.1.4 of ?RFC6781}} apply: signatures
 with the new algorithm are published first, then the DNSKEY, then the
-DS. The zone remains signed with every algorithm in its DNSKEY RRset,
+DS. The zone remains signed with every algorithm in its DNSKEY RRSet,
 as {{Section 5.11 of RFC6840}} requires.
 
 A dual-signed zone produces responses that are larger than today's by
-roughly the size of one post-quantum signature per RRset, and by
+roughly the size of one post-quantum signature per RRSet, and by
 several such signatures for negative responses. Most validators cannot
 use those signatures, and many resolvers, and the networks they sit
 behind, do not reliably receive large responses over UDP
 {{?RFC9715}}. {{I-D.jabley-dnsop-selective-rrsig}} allows an
 authoritative server to omit signatures from UDP responses, provided
-that each RRset keeps a signature from an algorithm that every
+that each RRSet keeps a signature from an algorithm that every
 conforming validator implements and that appears in the zone's DS
-RRset. In this phase that means the post-quantum signatures can be
+RRSet. In this phase that means the post-quantum signatures can be
 omitted and the traditional ones cannot. Responses sent over a stream
 transport always carry every signature.
 
-The parent zones matter as much as the children. A DS RRset is signed
+The parent zones matter as much as the children. A DS RRSet is signed
 by the parent, so a child's post-quantum DS record is only as
 trustworthy as the parent's signature over it ({{order}}). Top-level
 domain registries and the root zone operators need to dual-sign their
@@ -366,7 +366,7 @@ What it does not provide:
 Action:
 : Resolver operators who want protection against a quantum-capable
   attacker enable a local validation policy that requires a
-  post-quantum signature for zones whose DS RRset, or trust anchor,
+  post-quantum signature for zones whose DS RRSet, or trust anchor,
   includes a post-quantum algorithm that the validator supports,
   following {{I-D.jabley-dnsop-local-signing-algorithm-policy}}.
   Such resolvers query authoritative servers for those zones over a
@@ -374,7 +374,7 @@ Action:
 
 The policy departs from the guidance in {{Sections 5.4 and 5.11 of
 RFC6840}} that a validator accept any single valid path. That is the
-point of it. Keying the policy on the authenticated DS RRset, rather
+point of it. Keying the policy on the authenticated DS RRSet, rather
 than on the signatures present in a response, means that the absence
 of a post-quantum signature is detected rather than silently accepted.
 
@@ -393,7 +393,7 @@ traditional algorithms, which the plan as a whole is intended to end.
 A resolver applying the policy needs every post-quantum signature,
 and will not get them in UDP responses from servers that omit them
 under {{phase2}}. It obtains them over a stream transport, either by
-default for zones whose DS RRset includes a post-quantum algorithm, or
+default for zones whose DS RRSet includes a post-quantum algorithm, or
 by retrying a query on receiving the Extended DNS Error defined in
 {{I-D.jabley-dnsop-selective-rrsig}}. This shifts some load away from UDP
 at the authoritative servers for dual-signed zones, in proportion to
@@ -414,7 +414,7 @@ What it does not provide:
 : Protection for names without a post-quantum chain of trust. If any
   zone in the chain, from the trust anchor down, is signed only with
   traditional algorithms, an attacker able to forge its signatures can
-  forge a DS RRset for the zone below that omits the post-quantum
+  forge a DS RRSet for the zone below that omits the post-quantum
   algorithm, and the policy never applies. While the root zone and a
   top-level domain are signed only with traditional algorithms, this
   phase protects nothing beneath them, however carefully the zones
@@ -424,11 +424,11 @@ What it does not provide:
 ## Phase 4: Retirement of Traditional Algorithms {#phase4}
 
 Action:
-: Zone operators remove traditional algorithms from their DS RRsets and
+: Zone operators remove traditional algorithms from their DS RRSets and
   then from their zones, completing the algorithm rollover begun in
   {{phase2}}.
 
-Once a zone's DS RRset contains only post-quantum algorithms, every
+Once a zone's DS RRSet contains only post-quantum algorithms, every
 validator that supports one of them gets post-quantum protection for
 the zone, whether or not it applies the policy in {{phase3}}, and the
 downgrade described in {{phase2}} is no longer possible. Responses
@@ -524,7 +524,7 @@ reason to keep depending on it.
 Dual signing increases the size of zones in memory, of zone
 transfers, and of responses. {{I-D.jabley-dnsop-selective-rrsig}}
 limits the effect on UDP responses to resolvers that cannot receive
-them, but cannot reduce the size of the DNSKEY RRset, which includes
+them, but cannot reduce the size of the DNSKEY RRSet, which includes
 the post-quantum public keys and is always signed as a whole.
 
 Resolvers that opt in to {{phase3}} send more queries over stream
@@ -542,8 +542,8 @@ when its zone enters {{phase2}}.
 
 ## Validator Configuration Options
 
-Some validators offer an option to require that every RRset be
-signed with every algorithm in a zone's DS RRset, such as the
+Some validators offer an option to require that every RRSet be
+signed with every algorithm in a zone's DS RRSet, such as the
 "harden-algo-downgrade" option of Unbound {{UNBOUND-CONF}}, which is
 off by default. That option is not
 the policy described in {{phase3}}: it applies to every algorithm,
@@ -589,7 +589,7 @@ In summary:
   support it without validation for the zone.
 
 The policy in {{phase3}} protects only because it is keyed on the
-authenticated DS RRset or trust anchor; a policy triggered by the
+authenticated DS RRSet or trust anchor; a policy triggered by the
 signatures present in a response can be defeated by removing them
 ({{phase3}}).
 
@@ -608,9 +608,9 @@ Traditional public keys are published in the DNS, so an attacker who
 obtains a cryptographically relevant quantum computer does not need to
 have collected anything in advance. From that moment, such an attacker
 could recover the private keys of any zone that still has a traditional
-algorithm in its DS RRset, and forge data in that zone and below it,
+algorithm in its DS RRSet, and forge data in that zone and below it,
 as seen by any validator that does not apply the policy in {{phase3}}.
-Only removing the traditional algorithm from the DS RRset ({{phase4}}),
+Only removing the traditional algorithm from the DS RRSet ({{phase4}}),
 or the policy in {{phase3}} for the validators that apply it, closes
 that exposure. The value of this plan is limited by how much of it is
 in place when such a computer exists.
@@ -629,15 +629,15 @@ This document has no IANA actions.
 |:------|:-------|:---------|:-----------|
 | 1 | Accept DS records for new algorithms in EPP | Registries, registrars | None |
 | 2 | Dual sign; omit PQ signatures over UDP where needed | Zone and server operators | None |
-| 3 | Require PQ signatures where the DS RRset signals them; use stream transports | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
-| 4 | Remove traditional algorithms from the DS RRset | Zone operators | All validators that support the PQ algorithm; others lose validation |
+| 3 | Require PQ signatures where the DS RRSet signals them; use stream transports | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
+| 4 | Remove traditional algorithms from the DS RRSet | Zone operators | All validators that support the PQ algorithm; others lose validation |
 {: title="Summary of the transition phases"}
 
 
 # Relationship to Other Work {#related}
 
 {{?I-D.ietf-dnsop-multi-alg-rules}} relaxes the requirement that a
-zone be signed with every algorithm in its DS RRset, in some
+zone be signed with every algorithm in its DS RRSet, in some
 circumstances. This plan does not depend on it: zones in {{phase2}}
 are fully signed with every algorithm, and only the composition of
 UDP responses changes.

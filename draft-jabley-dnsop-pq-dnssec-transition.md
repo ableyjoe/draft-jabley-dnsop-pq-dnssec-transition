@@ -20,8 +20,8 @@ venue:
   type: "Working Group"
   mail: "dnsop@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/dnsop/"
-  github: "ableyjoe/draft-jabley-dnsop-pq-dnssec-transition"
-  latest: "https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html"
+  github: "draft-jabley/draft-jabley-dnsop-pq-dnssec-transition"
+  latest: "https://draft-jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-jabley-dnsop-pq-dnssec-transition.html"
 
 author:
  -

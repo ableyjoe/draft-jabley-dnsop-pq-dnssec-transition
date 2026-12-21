@@ -4,8 +4,8 @@
 
 Domain Name System Operations                                   J. Abley
 Internet-Draft                                                Cloudflare
-Intended status: Informational                          17 December 2026
-Expires: 20 June 2027
+Intended status: Informational                          21 December 2026
+Expires: 24 June 2027
 
 
                A Transition Plan for Post-Quantum DNSSEC
@@ -33,10 +33,10 @@ About This Document
 
    This note is to be removed before publishing as an RFC.
 
-   The latest revision of this draft can be found at
-   https://ableyjoe.github.io/draft-jabley-dnsop-pq-dnssec-transition/
-   draft-jabley-dnsop-pq-dnssec-transition.html.  Status information for
-   this document may be found at https://datatracker.ietf.org/doc/draft-
+   The latest revision of this draft can be found at https://draft-
+   jabley.github.io/draft-jabley-dnsop-pq-dnssec-transition/draft-
+   jabley-dnsop-pq-dnssec-transition.html.  Status information for this
+   document may be found at https://datatracker.ietf.org/doc/draft-
    jabley-dnsop-pq-dnssec-transition/.
 
    Discussion of this document takes place on the Domain Name System
@@ -45,7 +45,8 @@ About This Document
    Subscribe at https://www.ietf.org/mailman/listinfo/dnsop/.
 
    Source for this draft and an issue tracker can be found at
-   https://github.com/ableyjoe/draft-jabley-dnsop-pq-dnssec-transition.
+   https://github.com/draft-jabley/draft-jabley-dnsop-pq-dnssec-
+   transition.
 
 Status of This Memo
 
@@ -62,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 20 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -669,9 +670,9 @@ Table of Contents
    [I-D.jabley-regext-allowable-dnssec-parameters]
               Abley, J., "Acceptance of DNSSEC Parameters in EPP", Work
               in Progress, Internet-Draft, draft-jabley-regext-
-              allowable-dnssec-parameters-02, 16 December 2026,
+              allowable-dnssec-parameters-03, 17 December 2026,
               <https://datatracker.ietf.org/doc/html/draft-jabley-
-              regext-allowable-dnssec-parameters-02>.
+              regext-allowable-dnssec-parameters-03>.
 
    [I-D.kaizer-dnsop-ml-dsa-mtl-dnssec]
               Kaizer, A., Harvey, J., Kaliski, B., and S. Sheth,

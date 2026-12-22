@@ -687,10 +687,6 @@ UDP responses changes.
 
 This section is intended to be removed before publication.
 
-## draft-jabley-dnsop-pq-dnssec-transition-00
-
-Initial draft circulated for comment.
-
 ## draft-jabley-dnsop-pq-dnssec-transition-01
 
 Described the plan as three parallel workstreams, named for the

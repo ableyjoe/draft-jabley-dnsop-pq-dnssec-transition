@@ -30,8 +30,8 @@ Abstract
    algorithms.  The first three are workstreams that can proceed in
    parallel.
 
-   This document is candid about what each part does and does not
-   protect against.  The plan does not choose a post-quantum algorithm.
+   This document is open about what each part does and does not protect
+   against.  The plan does not choose a post-quantum algorithm.
 
 About This Document
 

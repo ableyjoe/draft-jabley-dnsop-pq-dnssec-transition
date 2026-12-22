@@ -266,9 +266,21 @@ Algorithm neutrality:
 # Workstreams of the Transition {#workstreams}
 
 The plan has three workstreams, which can proceed in parallel, and a
-final step. The workstreams are numbered for reference; the numbers do
-not indicate an order, and none is a prerequisite for starting
-another:
+final step. Each workstream is named for the participants who
+principally have to act in it:
+
+Registry workstream:
+: Registries and registrars accept DS records for new algorithms.
+
+Authoritative workstream:
+: Operators of zones and of authoritative servers sign with both kinds
+  of algorithm, and choose which signatures to send.
+
+Resolver workstream:
+: Operators of validating resolvers choose to require post-quantum
+  signatures.
+
+None is a prerequisite for starting another:
 
 * Registries and registrars can accept DS records for new algorithms
   ({{registries}}) before any zone is signed with them.
@@ -279,7 +291,7 @@ another:
   and its servers. A zone's parent has to accept a post-quantum DS
   record before that record can be published, but not before the zone
   is signed. The root zone has no parent, and does not depend on the
-  first workstream at all.
+  registry workstream at all.
 
 * Validators can apply the policy in {{validators}} before any
   post-quantum signatures are published. The policy has no effect on a
@@ -298,7 +310,7 @@ Whichever comes first, a post-quantum algorithm needs a codepoint in
 {{DNSKEY-IANA}}, and implementations in signing software and in at
 least some validators. That work is outside this plan.
 
-## Workstream 1: Registries Accept New Algorithms {#registries}
+## Registry Workstream: Accepting New Algorithms {#registries}
 
 Action:
 : Registries and registrars accept DS records for post-quantum
@@ -338,7 +350,7 @@ What it provides:
 What it does not provide:
 : Any protection, by itself.
 
-## Workstream 2: Dual Signing with Selective Inclusion {#dualsign}
+## Authoritative Workstream: Dual Signing with Selective Inclusion {#dualsign}
 
 Action:
 : Zone operators add a post-quantum algorithm to their zones alongside
@@ -387,7 +399,7 @@ What it does not provide:
   can remove the post-quantum signatures, as an authoritative server
   following {{I-D.jabley-dnsop-selective-rrsig}} might do anyway.
 
-## Workstream 3: Validators Opt In to Post-Quantum Protection {#validators}
+## Resolver Workstream: Opting In to Post-Quantum Protection {#validators}
 
 Action:
 : Resolver operators who want protection against a quantum-capable
@@ -518,7 +530,7 @@ practical.
 The participants whose actions unlock protection for the most names
 are therefore the root zone operators and the operators of top-level
 domains, and the most useful early deployments of {{dualsign}} are in
-those zones. The first workstream matters to them too: a top-level domain registry
+those zones. The registry workstream matters to them too: a top-level domain registry
 that cannot publish a DS record for a post-quantum algorithm in its
 own zone cannot pass protection on to its children, and one that
 cannot accept such records from its registrars has nothing to pass on.
@@ -602,11 +614,11 @@ The protection that each part of the plan provides is described in
 {{workstreams}}.
 In summary:
 
-* Workstreams 1 and 2 provide no protection by themselves against a
-  quantum-capable attacker. Their value is in making workstream 3
-  effective and the final step possible.
+* The registry and authoritative workstreams provide no protection by
+  themselves against a quantum-capable attacker. Their value is in
+  making the resolver workstream effective and the final step possible.
 
-* Workstream 3 protects only clients of validators that apply the policy
+* The resolver workstream protects only clients of validators that apply the policy
   in {{I-D.jabley-dnsop-local-signing-algorithm-policy}}, and only for
   names with a post-quantum chain of trust. While the zones above a
   name, including the root zone, are signed only with traditional
@@ -655,9 +667,9 @@ This document has no IANA actions.
 
 | Workstream | Action | Who acts | Protection |
 |:------|:-------|:---------|:-----------|
-| 1 | Accept DS records for new algorithms in EPP | Registries, registrars | None |
-| 2 | Dual sign; omit PQ signatures over UDP where needed | Zone and server operators | None |
-| 3 | Require PQ signatures where the DS RRSet signals them; use stream transports | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
+| Registry | Accept DS records for new algorithms in EPP | Registries, registrars | None |
+| Authoritative | Dual sign; omit PQ signatures over UDP where needed | Zone and server operators | None |
+| Resolver | Require PQ signatures where the DS RRSet signals them; use stream transports | Resolver operators | Opted-in resolvers, names with a PQ chain of trust |
 | Final step | Remove traditional algorithms from the DS RRSet | Zone operators | All validators that support the PQ algorithm; others lose validation |
 {: title="Summary of the workstreams and final step"}
 

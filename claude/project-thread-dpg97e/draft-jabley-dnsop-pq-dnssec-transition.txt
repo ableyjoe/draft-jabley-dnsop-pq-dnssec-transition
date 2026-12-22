@@ -106,8 +106,7 @@ Table of Contents
    Appendix A.  Summary of the Plan
    Appendix B.  Relationship to Other Work
    Appendix C.  Change History
-     C.1.  draft-jabley-dnsop-pq-dnssec-transition-00
-     C.2.  draft-jabley-dnsop-pq-dnssec-transition-01
+     C.1.  draft-jabley-dnsop-pq-dnssec-transition-01
    Acknowledgments
    Author's Address
 
@@ -887,11 +886,7 @@ Appendix C.  Change History
 
    This section is intended to be removed before publication.
 
-C.1.  draft-jabley-dnsop-pq-dnssec-transition-00
-
-   Initial draft circulated for comment.
-
-C.2.  draft-jabley-dnsop-pq-dnssec-transition-01
+C.1.  draft-jabley-dnsop-pq-dnssec-transition-01
 
    Described the plan as three parallel workstreams, named for the
    participants who principally have to act in them, and a final step,

@@ -104,7 +104,7 @@ opt-in validation policy for resolvers that want post-quantum
 protection, and the eventual retirement of traditional algorithms. The
 first three are workstreams that can proceed in parallel.
 
-This document is candid about what each part does and does not protect
+This document is open about what each part does and does not protect
 against. The plan does not choose a post-quantum algorithm.
 
 --- middle

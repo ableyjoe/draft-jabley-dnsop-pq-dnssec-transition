@@ -693,9 +693,10 @@ Described the plan as three parallel workstreams, named for the
 participants who principally have to act in them, and a final step,
 instead of four numbered phases. Explained why none of the workstreams
 is a prerequisite for starting another, and that protecting a
-particular name depends on all of them. Spelled RRSet consistently,
-and named the models used in the note on the use of AI tools. Added
-this change history.
+particular name depends on all of them.
+
+Spelled RRSet consistently, named the models used in the note on the
+use of AI tools, and added this change history.
 
 
 # Acknowledgments

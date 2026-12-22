@@ -695,7 +695,8 @@ Described the plan as three parallel workstreams, named for the
 participants who principally have to act in them, and a final step,
 instead of four numbered phases. Explained why none of the workstreams
 is a prerequisite for starting another, and that protecting a
-particular name depends on all of them.
+particular name depends on all of them. Acknowledged Bas Westerbaan,
+who suggested the change.
 
 Spelled RRSet consistently, named the models used in the note on the
 use of AI tools, and added this change history.
@@ -706,6 +707,10 @@ companion drafts.
 
 # Acknowledgments
 {:numbered="false"}
+
+Bas Westerbaan pointed out that the first three sets of work in this
+plan can happen in parallel, and suggested calling them something
+other than phases.
 
 This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.5, Anthropic) was used to explore ideas, to research prior work, to

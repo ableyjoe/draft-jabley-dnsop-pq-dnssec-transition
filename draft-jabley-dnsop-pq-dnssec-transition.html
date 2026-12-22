@@ -19,7 +19,8 @@ mechanisms that exist or are being proposed separately: acceptance of
 new algorithms by registries, dual signing with selective inclusion
 of signatures in responses, an opt-in validation policy for resolvers
 that want post-quantum protection, and the eventual retirement of
-traditional algorithms. It is candid about what each phase does and
+traditional algorithms. The first three are workstreams that can
+proceed in parallel. It is candid about what each part does and
 does not protect against. The plan does not choose a post-quantum
 algorithm. 
     " name="description">
@@ -1061,7 +1062,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Abley</td>
-<td class="center">Expires 24 June 2027</td>
+<td class="center">Expires 25 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1074,12 +1075,12 @@ svg {
 <dd class="internet-draft">draft-jabley-dnsop-pq-dnssec-transition-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-21" class="published">21 December 2026</time>
+<time datetime="2026-12-22" class="published">22 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-25">25 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1104,7 +1105,8 @@ mechanisms that exist or are being proposed separately: acceptance of
 new algorithms by registries, dual signing with selective inclusion
 of signatures in responses, an opt-in validation policy for resolvers
 that want post-quantum protection, and the eventual retirement of
-traditional algorithms. It is candid about what each phase does and
+traditional algorithms. The first three are workstreams that can
+proceed in parallel. It is candid about what each part does and
 does not protect against. The plan does not choose a post-quantum
 algorithm.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
@@ -1143,7 +1145,7 @@ algorithm.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 25 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1187,19 +1189,19 @@ algorithm.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
             <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-goals-and-constraints" class="internal xref">Goals and Constraints</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-phases-of-the-transition" class="internal xref">Phases of the Transition</a></p>
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-workstreams-of-the-transiti" class="internal xref">Workstreams of the Transition</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
-                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-phase-1-registries-accept-n" class="internal xref">Phase 1: Registries Accept New Algorithms</a></p>
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-registry-workstream-accepti" class="internal xref">Registry Workstream: Accepting New Algorithms</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
-                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-phase-2-dual-signing-with-s" class="internal xref">Phase 2: Dual Signing with Selective Inclusion</a></p>
+                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-authoritative-workstream-du" class="internal xref">Authoritative Workstream: Dual Signing with Selective Inclusion</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
-                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-phase-3-validators-opt-in-t" class="internal xref">Phase 3: Validators Opt In to Post-Quantum Protection</a></p>
+                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-resolver-workstream-opting-" class="internal xref">Resolver Workstream: Opting In to Post-Quantum Protection</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
-                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-phase-4-retirement-of-tradi" class="internal xref">Phase 4: Retirement of Traditional Algorithms</a></p>
+                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-final-step-retirement-of-tr" class="internal xref">Final Step: Retirement of Traditional Algorithms</a></p>
 </li>
             </ul>
 </li>
@@ -1241,16 +1243,24 @@ algorithm.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-summary-of-phases" class="internal xref">Summary of Phases</a></p>
+            <p id="section-toc.1-1.10.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-summary-of-the-plan" class="internal xref">Summary of the Plan</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
             <p id="section-toc.1-1.11.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-relationship-to-other-work" class="internal xref">Relationship to Other Work</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+            <p id="section-toc.1-1.12.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-change-history" class="internal xref">Change History</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#appendix-C.1" class="auto internal xref">C.1</a>.  <a href="#name-draft-jabley-dnsop-pq-dnsse" class="internal xref">draft-jabley-dnsop-pq-dnssec-transition-01</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1289,7 +1299,7 @@ that shape any transition:<a href="#section-1-3" class="pilcrow">¶</a></p>
 <li class="normal" id="section-1-4.1">
           <p id="section-1-4.1.1">Their keys or signatures, or both, are large. An ML-DSA-44 public
 key is 1312 octets and a signature is 2420 octets
-(Sections <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-3" class="relref">3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04#section-4" class="relref">4</a> of <span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>), compared with
+(Sections <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-05#section-3" class="relref">3</a> and <a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-05#section-4" class="relref">4</a> of <span>[<a href="#I-D.westerbaan-dnssec-mldsa" class="cite xref">I-D.westerbaan-dnssec-mldsa</a>]</span>), compared with
 96 octets for each in ECDSA P-384 with SHA-384 (<span>[<a href="#RFC6605" class="cite xref">RFC6605</a>]</span>).<a href="#section-1-4.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-1-4.2">
@@ -1309,11 +1319,12 @@ attacker able to forge traditional signatures can remove the
 post-quantum ones.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <p id="section-1-6">This document describes a plan that accepts those constraints. It
 assembles mechanisms that are specified, or proposed, in other
-documents into a sequence of phases, each of which can be started
-without waiting for every participant in the DNS to act, and each of
-which leaves existing validators working as they do today. For each
-phase it describes what the phase requires and what it does, and does
-not, provide.<a href="#section-1-6" class="pilcrow">¶</a></p>
+documents into three parallel workstreams, each of which can be started
+without waiting for the others or for every participant in the DNS to
+act, and each of which leaves existing validators working as they do
+today. A final step, the retirement of traditional algorithms, depends
+on their results. For each part of the plan it describes what is
+required and what is, and is not, provided.<a href="#section-1-6" class="pilcrow">¶</a></p>
 <div id="scope">
 <section id="section-1.1">
         <h3 id="name-scope">
@@ -1388,13 +1399,13 @@ signed with that algorithm.<a href="#section-2-4.4.1" class="pilcrow">¶</a></p>
       <h2 id="name-goals-and-constraints">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-goals-and-constraints" class="section-name selfRef">Goals and Constraints</a>
       </h2>
-<p id="section-3-1">The plan in <a href="#phases" class="auto internal xref">Section 4</a> is designed around the following goals.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-1">The plan in <a href="#workstreams" class="auto internal xref">Section 4</a> is designed around the following goals.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3-2">
         <dt id="section-3-2.1">No new signalling:</dt>
         <dd style="margin-left: 1.5em" id="section-3-2.2">
           <p id="section-3-2.2.1">The plan consists of actions taken separately by operators of
 recursive resolvers, operators of authoritative servers, and
-registry operators. No phase depends on any new signalling between
+registry operators. No part of it depends on any new signalling between
 them, in the DNS protocol or elsewhere, so no party has to wait for
 another to deploy a new mechanism before acting. This distinguishes
 the plan from approaches, for example to reducing the number of
@@ -1404,7 +1415,7 @@ algorithms they support <span>[<a href="#RFC6975" class="cite xref">RFC6975</a>]
         <dd class="break"></dd>
 <dt id="section-3-2.3">No flag day:</dt>
         <dd style="margin-left: 1.5em" id="section-3-2.4">
-          <p id="section-3-2.4.1">Each phase can be undertaken by the participants it concerns
+          <p id="section-3-2.4.1">Each workstream can be undertaken by the participants it concerns
 (registries, zone operators, authoritative server operators,
 resolver operators and implementers) independently, and at their own
 pace.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
@@ -1416,7 +1427,7 @@ pace.<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
 not choose to rely on them, continue to validate every zone exactly
 as they do today, with the same results. No zone becomes bogus or
 insecure for such a validator as a side effect of the plan, until
-the final phase.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+the final step.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-3-2.7">Protection for those who want it:</dt>
@@ -1443,29 +1454,76 @@ not as the path on which the transition depends (<a href="#transport" class="aut
         <dd class="break"></dd>
 <dt id="section-3-2.13">Algorithm neutrality:</dt>
         <dd style="margin-left: 1.5em" id="section-3-2.14">
-          <p id="section-3-2.14.1">No phase depends on a particular post-quantum algorithm
+          <p id="section-3-2.14.1">No part of the plan depends on a particular post-quantum algorithm
 (<a href="#scope" class="auto internal xref">Section 1.1</a>).<a href="#section-3-2.14.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
 </section>
 </div>
-<div id="phases">
+<div id="workstreams">
 <section id="section-4">
-      <h2 id="name-phases-of-the-transition">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-phases-of-the-transition" class="section-name selfRef">Phases of the Transition</a>
+      <h2 id="name-workstreams-of-the-transiti">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-workstreams-of-the-transiti" class="section-name selfRef">Workstreams of the Transition</a>
       </h2>
-<p id="section-4-1">The phases below are described in the order in which they are expected
-to begin. They overlap: later phases can start for some zones and
-resolvers while earlier phases are still under way elsewhere. Only the
-last phase depends on the others being substantially complete.<a href="#section-4-1" class="pilcrow">¶</a></p>
-<p id="section-4-2">Before any of them, a post-quantum algorithm needs a codepoint in
+<p id="section-4-1">The plan has three workstreams, which can proceed in parallel, and a
+final step. Each workstream is named for the participants who
+principally have to act in it:<a href="#section-4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4-2">
+        <dt id="section-4-2.1">Registry workstream:</dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.2">
+          <p id="section-4-2.2.1">Registries and registrars accept DS records for new algorithms.<a href="#section-4-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-4-2.3">Authoritative workstream:</dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.4">
+          <p id="section-4-2.4.1">Operators of zones and of authoritative servers sign with both kinds
+of algorithm, and choose which signatures to send.<a href="#section-4-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-4-2.5">Resolver workstream:</dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.6">
+          <p id="section-4-2.6.1">Operators of validating resolvers choose to require post-quantum
+signatures.<a href="#section-4-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-4-3">None is a prerequisite for starting another:<a href="#section-4-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-4-4.1">
+          <p id="section-4-4.1.1">Registries and registrars can accept DS records for new algorithms
+(<a href="#registries" class="auto internal xref">Section 4.1</a>) before any zone is signed with them.<a href="#section-4-4.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-4.2">
+          <p id="section-4-4.2.1">Any zone can be signed with a post-quantum algorithm, and any
+authoritative server can be made ready to omit signatures, at any
+time and in any order (<a href="#dualsign" class="auto internal xref">Section 4.2</a>). This includes the root zone
+and its servers. A zone's parent has to accept a post-quantum DS
+record before that record can be published, but not before the zone
+is signed. The root zone has no parent, and does not depend on the
+registry workstream at all.<a href="#section-4-4.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-4-4.3">
+          <p id="section-4-4.3.1">Validators can apply the policy in <a href="#validators" class="auto internal xref">Section 4.3</a> before any
+post-quantum signatures are published. The policy has no effect on a
+zone until the zone's DS RRSet or trust anchor includes a
+post-quantum algorithm, and takes effect for that zone when it does.<a href="#section-4-4.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-4-5">What does depend on all of them is the result. A name is protected
+only when the DS records in its chain of trust have been accepted and
+published, the zones in that chain have been signed, and the validator
+concerned applies the policy. Working on all three at once is the
+quickest way to reach that point. Only the final step, the retirement
+of traditional algorithms (<a href="#retirement" class="auto internal xref">Section 4.4</a>), depends on the workstreams
+being substantially complete.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<p id="section-4-6">Whichever comes first, a post-quantum algorithm needs a codepoint in
 <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span>, and implementations in signing software and in at
-least some validators. That work is outside this plan.<a href="#section-4-2" class="pilcrow">¶</a></p>
-<div id="phase1">
+least some validators. That work is outside this plan.<a href="#section-4-6" class="pilcrow">¶</a></p>
+<div id="registries">
 <section id="section-4.1">
-        <h3 id="name-phase-1-registries-accept-n">
-<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-phase-1-registries-accept-n" class="section-name selfRef">Phase 1: Registries Accept New Algorithms</a>
+        <h3 id="name-registry-workstream-accepti">
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-registry-workstream-accepti" class="section-name selfRef">Registry Workstream: Accepting New Algorithms</a>
         </h3>
 <span class="break"></span><dl class="dlParallel" id="section-4.1-1">
           <dt id="section-4.1-1.1">Action:</dt>
@@ -1495,14 +1553,14 @@ same end.<a href="#section-4.1-2" class="pilcrow">¶</a></p>
 subject to acceptance checks in <span>[<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> that a newly assigned
 algorithm does not meet on its own. A DS RRSet that adds a
 post-quantum algorithm alongside a traditional one passes them; one
-containing only post-quantum algorithms, as in <a href="#phase4" class="auto internal xref">Section 4.4</a>, does not
+containing only post-quantum algorithms, as in <a href="#retirement" class="auto internal xref">Section 4.4</a>, does not
 until the algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> changes. Those checks
 need not be applied to DS data provisioned manually, for example
 through the EPP DS data interface, as described in <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-regext-allowable-dnssec-parameters-03#section-5.5.2" class="relref">Section 5.5.2</a> of [<a href="#I-D.jabley-regext-allowable-dnssec-parameters" class="cite xref">I-D.jabley-regext-allowable-dnssec-parameters</a>]</span>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.1-4">
           <dt id="section-4.1-4.1">What it provides:</dt>
           <dd style="margin-left: 1.5em" id="section-4.1-4.2">
-            <p id="section-4.1-4.2.1">The ability for any zone to take part in the later phases, without
+            <p id="section-4.1-4.2.1">The ability for any zone to complete the other parts of the plan, without
 negotiating with each registry separately.<a href="#section-4.1-4.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -1514,10 +1572,10 @@ negotiating with each registry separately.<a href="#section-4.1-4.2.1" class="pi
 </dl>
 </section>
 </div>
-<div id="phase2">
+<div id="dualsign">
 <section id="section-4.2">
-        <h3 id="name-phase-2-dual-signing-with-s">
-<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-phase-2-dual-signing-with-s" class="section-name selfRef">Phase 2: Dual Signing with Selective Inclusion</a>
+        <h3 id="name-authoritative-workstream-du">
+<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-authoritative-workstream-du" class="section-name selfRef">Authoritative Workstream: Dual Signing with Selective Inclusion</a>
         </h3>
 <span class="break"></span><dl class="dlParallel" id="section-4.2-1">
           <dt id="section-4.2-1.1">Action:</dt>
@@ -1545,7 +1603,7 @@ behind, do not reliably receive large responses over UDP
 authoritative server to omit signatures from UDP responses, provided
 that each RRSet keeps a signature from an algorithm that every
 conforming validator implements and that appears in the zone's DS
-RRSet. In this phase that means the post-quantum signatures can be
+RRSet. During dual signing that means the post-quantum signatures can be
 omitted and the traditional ones cannot. Responses sent over a stream
 transport always carry every signature.<a href="#section-4.2-3" class="pilcrow">¶</a></p>
 <p id="section-4.2-4">The parent zones matter as much as the children. A DS RRSet is signed
@@ -1559,7 +1617,7 @@ own zones for any child zone to have a post-quantum chain of trust.<a href="#sec
             <p id="section-4.2-5.2.1">Operational experience with post-quantum keys and signatures in
 signers, authoritative servers, zone distribution and provisioning
 systems; the post-quantum half of the post-quantum chain of trust
-that <a href="#phase3" class="auto internal xref">Section 4.3</a> depends on; and a population of signed data on which
+that <a href="#validators" class="auto internal xref">Section 4.3</a> depends on; and a population of signed data on which
 validator implementations can be tested.<a href="#section-4.2-5.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
@@ -1575,10 +1633,10 @@ following <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I
 </dl>
 </section>
 </div>
-<div id="phase3">
+<div id="validators">
 <section id="section-4.3">
-        <h3 id="name-phase-3-validators-opt-in-t">
-<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-phase-3-validators-opt-in-t" class="section-name selfRef">Phase 3: Validators Opt In to Post-Quantum Protection</a>
+        <h3 id="name-resolver-workstream-opting-">
+<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-resolver-workstream-opting-" class="section-name selfRef">Resolver Workstream: Opting In to Post-Quantum Protection</a>
         </h3>
 <span class="break"></span><dl class="dlParallel" id="section-4.3-1">
           <dt id="section-4.3-1.1">Action:</dt>
@@ -1610,7 +1668,7 @@ exposure to downgrade is one more consequence of continuing to rely on
 traditional algorithms, which the plan as a whole is intended to end.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.3-4">A resolver applying the policy needs every post-quantum signature,
 and will not get them in UDP responses from servers that omit them
-under <a href="#phase2" class="auto internal xref">Section 4.2</a>. It obtains them over a stream transport, either by
+under <a href="#dualsign" class="auto internal xref">Section 4.2</a>. It obtains them over a stream transport, either by
 default for zones whose DS RRSet includes a post-quantum algorithm, or
 by retrying a query on receiving the Extended DNS Error defined in
 <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span>. This shifts some load away from UDP
@@ -1637,7 +1695,7 @@ traditional algorithms, an attacker able to forge its signatures can
 forge a DS RRSet for the zone below that omits the post-quantum
 algorithm, and the policy never applies. While the root zone and a
 top-level domain are signed only with traditional algorithms, this
-phase protects nothing beneath them, however carefully the zones
+workstream protects nothing beneath them, however carefully the zones
 below are signed. Nor does it protect clients of resolvers that do
 not apply the policy.<a href="#section-4.3-6.4.1" class="pilcrow">¶</a></p>
 </dd>
@@ -1645,30 +1703,30 @@ not apply the policy.<a href="#section-4.3-6.4.1" class="pilcrow">¶</a></p>
 </dl>
 </section>
 </div>
-<div id="phase4">
+<div id="retirement">
 <section id="section-4.4">
-        <h3 id="name-phase-4-retirement-of-tradi">
-<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-phase-4-retirement-of-tradi" class="section-name selfRef">Phase 4: Retirement of Traditional Algorithms</a>
+        <h3 id="name-final-step-retirement-of-tr">
+<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-final-step-retirement-of-tr" class="section-name selfRef">Final Step: Retirement of Traditional Algorithms</a>
         </h3>
 <span class="break"></span><dl class="dlParallel" id="section-4.4-1">
           <dt id="section-4.4-1.1">Action:</dt>
           <dd style="margin-left: 1.5em" id="section-4.4-1.2">
             <p id="section-4.4-1.2.1">Zone operators remove traditional algorithms from their DS RRSets and
 then from their zones, completing the algorithm rollover begun in
-<a href="#phase2" class="auto internal xref">Section 4.2</a>.<a href="#section-4.4-1.2.1" class="pilcrow">¶</a></p>
+<a href="#dualsign" class="auto internal xref">Section 4.2</a>.<a href="#section-4.4-1.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
 <p id="section-4.4-2">Once a zone's DS RRSet contains only post-quantum algorithms, every
 validator that supports one of them gets post-quantum protection for
-the zone, whether or not it applies the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a>, and the
-downgrade described in <a href="#phase2" class="auto internal xref">Section 4.2</a> is no longer possible. Responses
-become smaller than in the dual-signed phases, though larger than
+the zone, whether or not it applies the policy in <a href="#validators" class="auto internal xref">Section 4.3</a>, and the
+downgrade described in <a href="#dualsign" class="auto internal xref">Section 4.2</a> is no longer possible. Responses
+become smaller than in the dual-signed period, though larger than
 today's, and many will not fit in UDP; resolvers that cannot use a
 stream transport for them will not get them (<a href="#transport" class="auto internal xref">Section 6.1</a>).<a href="#section-4.4-2" class="pilcrow">¶</a></p>
 <p id="section-4.4-3">The cost is borne by validators that do not support any of the
 remaining algorithms, which will treat the zone as unsigned
-(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>). This phase is therefore appropriate for
+(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>). This step is therefore appropriate for
 a zone only when that cost is acceptable to its operator, which in
 practice means when support for the post-quantum algorithm among
 validators is comparable to support for the traditional algorithm it
@@ -1680,7 +1738,7 @@ DNSSEC in 2017 <span>[<a href="#RFC8080" class="cite xref">RFC8080</a>]</span>, 
 <li class="normal" id="section-4.4-5.1">
             <p id="section-4.4-5.1.1">For DS automation to continue to work, the post-quantum algorithm's
 "Use for DNSSEC Validation" value in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> needs to reach
-the level that <span><a href="https://rfc-editor.org/rfc/rfc10026#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> looks for (<a href="#phase1" class="auto internal xref">Section 4.1</a>).<a href="#section-4.4-5.1.1" class="pilcrow">¶</a></p>
+the level that <span><a href="https://rfc-editor.org/rfc/rfc10026#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC10026" class="cite xref">RFC10026</a>]</span> looks for (<a href="#registries" class="auto internal xref">Section 4.1</a>).<a href="#section-4.4-5.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.4-5.2">
             <p id="section-4.4-5.2.1">For <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> to remain useful, for
@@ -1715,7 +1773,7 @@ remaining algorithm.<a href="#section-4.4-7.4.1" class="pilcrow">¶</a></p>
       <h2 id="name-order-of-deployment-in-the-">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-order-of-deployment-in-the-" class="section-name selfRef">Order of Deployment in the Namespace</a>
       </h2>
-<p id="section-5-1">Deployment experience, and the phases that provide it, can start
+<p id="section-5-1">Deployment experience, and the workstreams that provide it, can start
 anywhere in the namespace. Protection cannot. A validator's
 post-quantum protection for a name depends on every zone between its
 trust anchor and that name, and so it arrives from the top down.<a href="#section-5-1" class="pilcrow">¶</a></p>
@@ -1727,18 +1785,18 @@ the timing of any change to the root zone's algorithms, are outside
 the scope of this document: they belong to IANA as operator of the
 root zone's key-signing key, with the consultation that has preceded
 previous changes to that key. Until that happens, a validator applying
-the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> can obtain protection only below a trust
+the policy in <a href="#validators" class="auto internal xref">Section 4.3</a> can obtain protection only below a trust
 anchor configured locally for some other zone, which is rarely
 practical.<a href="#section-5-2" class="pilcrow">¶</a></p>
 <p id="section-5-3">The participants whose actions unlock protection for the most names
 are therefore the root zone operators and the operators of top-level
-domains, and the most useful early deployments of <a href="#phase2" class="auto internal xref">Section 4.2</a> are in
-those zones. Phase 1 matters to them too: a top-level domain registry
+domains, and the most useful early deployments of <a href="#dualsign" class="auto internal xref">Section 4.2</a> are in
+those zones. The registry workstream matters to them too: a top-level domain registry
 that cannot publish a DS record for a post-quantum algorithm in its
 own zone cannot pass protection on to its children, and one that
 cannot accept such records from its registrars has nothing to pass on.<a href="#section-5-3" class="pilcrow">¶</a></p>
 <p id="section-5-4">This ordering does not mean that zones lower in the tree have to
-wait. Zone operators that start <a href="#phase2" class="auto internal xref">Section 4.2</a> early accumulate
+wait. Zone operators that start <a href="#dualsign" class="auto internal xref">Section 4.2</a> early accumulate
 experience, find implementation problems while they are cheap to fix,
 and will already have post-quantum DS records in place when their
 parents are ready.<a href="#section-5-4" class="pilcrow">¶</a></p>
@@ -1760,10 +1818,10 @@ resolvers that have not moved to them. Dual-signed responses often
 exceed what can be carried reliably over UDP, and responses from zones
 signed only with post-quantum algorithms often will too. Resolvers that
 want post-quantum protection use stream transports anyway
-(<a href="#phase3" class="auto internal xref">Section 4.3</a>), and encrypted transport between resolvers and
+(<a href="#validators" class="auto internal xref">Section 4.3</a>), and encrypted transport between resolvers and
 authoritative servers <span>[<a href="#RFC9539" class="cite xref">RFC9539</a>]</span> adds confidentiality on the same
 path.
-Omitting signatures from UDP responses (<a href="#phase2" class="auto internal xref">Section 4.2</a>) is a concession to
+Omitting signatures from UDP responses (<a href="#dualsign" class="auto internal xref">Section 4.2</a>) is a concession to
 resolvers that still depend on UDP during the transition, not a
 reason to keep depending on it.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.1-2">Dual signing increases the size of zones in memory, of zone
@@ -1771,7 +1829,7 @@ transfers, and of responses. <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" 
 limits the effect on UDP responses to resolvers that cannot receive
 them, but cannot reduce the size of the DNSKEY RRSet, which includes
 the post-quantum public keys and is always signed as a whole.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
-<p id="section-6.1-3">Resolvers that opt in to <a href="#phase3" class="auto internal xref">Section 4.3</a> send more queries over stream
+<p id="section-6.1-3">Resolvers that opt in to <a href="#validators" class="auto internal xref">Section 4.3</a> send more queries over stream
 transports. Operators of authoritative servers for dual-signed zones
 should expect traffic over stream transports to grow as such
 resolvers become more common, and to provision for it.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
@@ -1786,7 +1844,7 @@ resolvers become more common, and to provision for it.<a href="#section-6.1-3" c
 independently <span>[<a href="#RFC8901" class="cite xref">RFC8901</a>]</span>, every provider needs to support the
 post-quantum algorithm before it can be added to the zone. Where
 signing is outsourced, the zone operator may not be able to choose
-when its zone enters <a href="#phase2" class="auto internal xref">Section 4.2</a>.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+when its zone is dual-signed as in <a href="#dualsign" class="auto internal xref">Section 4.2</a>.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="validator-configuration-options">
@@ -1798,7 +1856,7 @@ when its zone enters <a href="#phase2" class="auto internal xref">Section 4.2</a
 signed with every algorithm in a zone's DS RRSet, such as the
 "harden-algo-downgrade" option of Unbound <span>[<a href="#UNBOUND-CONF" class="cite xref">UNBOUND-CONF</a>]</span>, which is
 off by default. That option is not
-the policy described in <a href="#phase3" class="auto internal xref">Section 4.3</a>: it applies to every algorithm,
+the policy described in <a href="#validators" class="auto internal xref">Section 4.3</a>: it applies to every algorithm,
 not only to post-quantum ones, and it treats responses from which
 signatures were omitted under <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> as
 bogus. <span><a href="https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-selective-rrsig-00#section-4.1" class="relref">Section 4.1</a> of [<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> describes
@@ -1810,17 +1868,17 @@ how implementations offering such an option can avoid that.<a href="#section-6.3
         <h3 id="name-measurement">
 <a href="#section-6.4" class="section-number selfRef">6.4. </a><a href="#name-measurement" class="section-name selfRef">Measurement</a>
         </h3>
-<p id="section-6.4-1">Decisions about when a zone can move to <a href="#phase4" class="auto internal xref">Section 4.4</a>, and about when an
+<p id="section-6.4-1">Decisions about when a zone can move to <a href="#retirement" class="auto internal xref">Section 4.4</a>, and about when an
 algorithm's status in <span>[<a href="#DNSKEY-IANA" class="cite xref">DNSKEY-IANA</a>]</span> should change, depend on
 knowing how many validators support the algorithm. The Extended DNS
 Errors defined in <span>[<a href="#I-D.jabley-dnsop-selective-rrsig" class="cite xref">I-D.jabley-dnsop-selective-rrsig</a>]</span> and
 <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, and the rate at
 which resolvers retry queries over stream transports, give operators
 of authoritative servers and resolvers some indication of the
-progress of <a href="#phase3" class="auto internal xref">Section 4.3</a>. They only show resolvers that have already
+progress of <a href="#validators" class="auto internal xref">Section 4.3</a>. They only show resolvers that have already
 opted in, however, and say little about the validators that
-<a href="#phase4" class="auto internal xref">Section 4.4</a> would leave without validation. Deciding when to move to
-<a href="#phase4" class="auto internal xref">Section 4.4</a> needs measurement of the whole population of validators,
+<a href="#retirement" class="auto internal xref">Section 4.4</a> would leave without validation. Deciding when to move to
+<a href="#retirement" class="auto internal xref">Section 4.4</a> needs measurement of the whole population of validators,
 for example with test zones signed only with the post-quantum
 algorithm, as in <span>[<a href="#INFER" class="cite xref">INFER</a>]</span>, and of the ability of the DNS to carry
 large responses. Such measurement is outside the scope of this document.<a href="#section-6.4-1" class="pilcrow">¶</a></p>
@@ -1833,36 +1891,38 @@ large responses. Such measurement is outside the scope of this document.<a href=
       <h2 id="name-security-considerations">
 <a href="#section-7" class="section-number selfRef">7. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-7-1">The protection that each phase provides is described in <a href="#phases" class="auto internal xref">Section 4</a>.
+<p id="section-7-1">The protection that each part of the plan provides is described in
+<a href="#workstreams" class="auto internal xref">Section 4</a>.
 In summary:<a href="#section-7-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7-2.1">
-          <p id="section-7-2.1.1">Phases 1 and 2 provide no protection against a quantum-capable
-attacker. Their value is in preparing for phases 3 and 4.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+          <p id="section-7-2.1.1">The registry and authoritative workstreams provide no protection by
+themselves against a quantum-capable attacker. Their value is in
+making the resolver workstream effective and the final step possible.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-7-2.2">
-          <p id="section-7-2.2.1">Phase 3 protects only clients of validators that apply the policy
+          <p id="section-7-2.2.1">The resolver workstream protects only clients of validators that apply the policy
 in <span>[<a href="#I-D.jabley-dnsop-local-signing-algorithm-policy" class="cite xref">I-D.jabley-dnsop-local-signing-algorithm-policy</a>]</span>, and only for
 names with a post-quantum chain of trust. While the zones above a
 name, including the root zone, are signed only with traditional
 algorithms, it protects nothing below them.<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-7-2.3">
-          <p id="section-7-2.3.1">Phase 4 removes the downgrade for every validator that supports the
+          <p id="section-7-2.3.1">The final step removes the downgrade for every validator that supports the
 remaining algorithm, at the cost of leaving validators that do not
 support it without validation for the zone.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
-<p id="section-7-3">The policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> protects only because it is keyed on the
+<p id="section-7-3">The policy in <a href="#validators" class="auto internal xref">Section 4.3</a> protects only because it is keyed on the
 authenticated DS RRSet or trust anchor; a policy triggered by the
 signatures present in a response can be defeated by removing them
-(<a href="#phase3" class="auto internal xref">Section 4.3</a>).<a href="#section-7-3" class="pilcrow">¶</a></p>
+(<a href="#validators" class="auto internal xref">Section 4.3</a>).<a href="#section-7-3" class="pilcrow">¶</a></p>
 <p id="section-7-4">Protection against downgrade is for validators that choose it, and
 they obtain every signature over a stream transport. Validators that
 rely on UDP, and that may receive responses from which post-quantum
 signatures were omitted, accept traditional signatures in any case,
 and lose nothing they would otherwise have had.<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">A validator applying the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> is exposed to the costs
+<p id="section-7-5">A validator applying the policy in <a href="#validators" class="auto internal xref">Section 4.3</a> is exposed to the costs
 listed in <span><a href="https://rfc-editor.org/rfc/rfc6840#section-5.4" class="relref">Section 5.4</a> of [<a href="#RFC6840" class="cite xref">RFC6840</a>]</span>, including the possibility that
 an attacker able to modify responses can insert invalid post-quantum
 signatures and cause authentic data to be treated as bogus.<a href="#section-7-5" class="pilcrow">¶</a></p>
@@ -1871,9 +1931,9 @@ obtains a cryptographically relevant quantum computer does not need to
 have collected anything in advance. From that moment, such an attacker
 could recover the private keys of any zone that still has a traditional
 algorithm in its DS RRSet, and forge data in that zone and below it,
-as seen by any validator that does not apply the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a>.
-Only removing the traditional algorithm from the DS RRSet (<a href="#phase4" class="auto internal xref">Section 4.4</a>),
-or the policy in <a href="#phase3" class="auto internal xref">Section 4.3</a> for the validators that apply it, closes
+as seen by any validator that does not apply the policy in <a href="#validators" class="auto internal xref">Section 4.3</a>.
+Only removing the traditional algorithm from the DS RRSet (<a href="#retirement" class="auto internal xref">Section 4.4</a>),
+or the policy in <a href="#validators" class="auto internal xref">Section 4.3</a> for the validators that apply it, closes
 that exposure. The value of this plan is limited by how much of it is
 in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</a></p>
 </section>
@@ -1956,7 +2016,7 @@ in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</
 <dd class="break"></dd>
 <dt id="I-D.westerbaan-dnssec-mldsa">[I-D.westerbaan-dnssec-mldsa]</dt>
         <dd>
-<span class="refAuthor">Westerbaan, B.</span> and <span class="refAuthor">S. Schmieg</span>, <span class="refTitle">"Module-Lattice Digital Signature Algorithm for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-westerbaan-dnssec-mldsa-04</span>, <time datetime="2026-08-11" class="refDate">11 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04">https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-04</a>&gt;</span>. </dd>
+<span class="refAuthor">Westerbaan, B.</span>, <span class="refAuthor">Schmieg, S.</span>, and <span class="refAuthor">P. E. Hoffman</span>, <span class="refTitle">"Module-Lattice Digital Signature Algorithm for DNSSEC"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-westerbaan-dnssec-mldsa-05</span>, <time datetime="2026-12-21" class="refDate">21 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-05">https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-05</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="INFER">[INFER]</dt>
         <dd>
@@ -2053,17 +2113,17 @@ in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</
 </div>
 <div id="summary">
 <section id="appendix-A">
-      <h2 id="name-summary-of-phases">
-<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-summary-of-phases" class="section-name selfRef">Summary of Phases</a>
+      <h2 id="name-summary-of-the-plan">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-summary-of-the-plan" class="section-name selfRef">Summary of the Plan</a>
       </h2>
-<span id="name-summary-of-the-transition-p"></span><table class="center" id="table-1">
+<span id="name-summary-of-the-workstreams-"></span><table class="center" id="table-1">
         <caption>
 <a href="#table-1" class="selfRef">Table 1</a>:
-<a href="#name-summary-of-the-transition-p" class="selfRef">Summary of the transition phases</a>
+<a href="#name-summary-of-the-workstreams-" class="selfRef">Summary of the workstreams and final step</a>
         </caption>
 <thead>
           <tr>
-            <th class="text-left" rowspan="1" colspan="1">Phase</th>
+            <th class="text-left" rowspan="1" colspan="1">Workstream</th>
             <th class="text-left" rowspan="1" colspan="1">Action</th>
             <th class="text-left" rowspan="1" colspan="1">Who acts</th>
             <th class="text-left" rowspan="1" colspan="1">Protection</th>
@@ -2071,25 +2131,25 @@ in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</
         </thead>
         <tbody>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">1</td>
+            <td class="text-left" rowspan="1" colspan="1">Registry</td>
             <td class="text-left" rowspan="1" colspan="1">Accept DS records for new algorithms in EPP</td>
             <td class="text-left" rowspan="1" colspan="1">Registries, registrars</td>
             <td class="text-left" rowspan="1" colspan="1">None</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">2</td>
+            <td class="text-left" rowspan="1" colspan="1">Authoritative</td>
             <td class="text-left" rowspan="1" colspan="1">Dual sign; omit PQ signatures over UDP where needed</td>
             <td class="text-left" rowspan="1" colspan="1">Zone and server operators</td>
             <td class="text-left" rowspan="1" colspan="1">None</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">3</td>
+            <td class="text-left" rowspan="1" colspan="1">Resolver</td>
             <td class="text-left" rowspan="1" colspan="1">Require PQ signatures where the DS RRSet signals them; use stream transports</td>
             <td class="text-left" rowspan="1" colspan="1">Resolver operators</td>
             <td class="text-left" rowspan="1" colspan="1">Opted-in resolvers, names with a PQ chain of trust</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">4</td>
+            <td class="text-left" rowspan="1" colspan="1">Final step</td>
             <td class="text-left" rowspan="1" colspan="1">Remove traditional algorithms from the DS RRSet</td>
             <td class="text-left" rowspan="1" colspan="1">Zone operators</td>
             <td class="text-left" rowspan="1" colspan="1">All validators that support the PQ algorithm; others lose validation</td>
@@ -2105,28 +2165,50 @@ in place when such a computer exists.<a href="#section-7-6" class="pilcrow">¶</
       </h2>
 <p id="appendix-B-1"><span>[<a href="#I-D.ietf-dnsop-multi-alg-rules" class="cite xref">I-D.ietf-dnsop-multi-alg-rules</a>]</span> relaxes the requirement that a
 zone be signed with every algorithm in its DS RRSet, in some
-circumstances. This plan does not depend on it: zones in <a href="#phase2" class="auto internal xref">Section 4.2</a>
+circumstances. This plan does not depend on it: zones in <a href="#dualsign" class="auto internal xref">Section 4.2</a>
 are fully signed with every algorithm, and only the composition of
 UDP responses changes.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="acknowledgments">
+<div id="change-history">
 <section id="appendix-C">
+      <h2 id="name-change-history">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-change-history" class="section-name selfRef">Change History</a>
+      </h2>
+<p id="appendix-C-1">This section is intended to be removed before publication.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<div id="draft-jabley-dnsop-pq-dnssec-transition-01">
+<section id="appendix-C.1">
+        <h3 id="name-draft-jabley-dnsop-pq-dnsse">
+<a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-draft-jabley-dnsop-pq-dnsse" class="section-name selfRef">draft-jabley-dnsop-pq-dnssec-transition-01</a>
+        </h3>
+<p id="appendix-C.1-1">Described the plan as three parallel workstreams, named for the
+participants who principally have to act in them, and a final step,
+instead of four numbered phases. Explained why none of the workstreams
+is a prerequisite for starting another, and that protecting a
+particular name depends on all of them. Spelled RRSet consistently,
+and named the models used in the note on the use of AI tools. Added
+this change history.<a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="acknowledgments">
+<section id="appendix-D">
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-C-1">This document was prepared with the help of two AI tools. Claude Code
+<p id="appendix-D-1">This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.5, Anthropic) was used to explore ideas, to research prior work, to
 check statements about other documents and IANA registries, and to
 check the document for internal consistency. Lumo (Lumo Max 2.0, Proton) was
 used for an independent review of the document before submission. The
 text was written and edited by the author and by both tools, and it is
 difficult to assess precisely how much each contributed. The author
-reviewed the final text and is responsible for its content.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+reviewed the final text and is responsible for its content.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-D">
+<section id="appendix-E">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

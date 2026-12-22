@@ -4,8 +4,8 @@
 
 Domain Name System Operations                                   J. Abley
 Internet-Draft                                                Cloudflare
-Intended status: Informational                          21 December 2026
-Expires: 24 June 2027
+Intended status: Informational                          22 December 2026
+Expires: 25 June 2027
 
 
                A Transition Plan for Post-Quantum DNSSEC
@@ -25,8 +25,9 @@ Abstract
    new algorithms by registries, dual signing with selective inclusion
    of signatures in responses, an opt-in validation policy for resolvers
    that want post-quantum protection, and the eventual retirement of
-   traditional algorithms.  It is candid about what each phase does and
-   does not protect against.  The plan does not choose a post-quantum
+   traditional algorithms.  The first three are workstreams that can
+   proceed in parallel.  It is candid about what each part does and does
+   not protect against.  The plan does not choose a post-quantum
    algorithm.
 
 About This Document
@@ -63,7 +64,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -85,11 +86,12 @@ Table of Contents
      1.1.  Scope
    2.  Conventions and Definitions
    3.  Goals and Constraints
-   4.  Phases of the Transition
-     4.1.  Phase 1: Registries Accept New Algorithms
-     4.2.  Phase 2: Dual Signing with Selective Inclusion
-     4.3.  Phase 3: Validators Opt In to Post-Quantum Protection
-     4.4.  Phase 4: Retirement of Traditional Algorithms
+   4.  Workstreams of the Transition
+     4.1.  Registry Workstream: Accepting New Algorithms
+     4.2.  Authoritative Workstream: Dual Signing with Selective
+           Inclusion
+     4.3.  Resolver Workstream: Opting In to Post-Quantum Protection
+     4.4.  Final Step: Retirement of Traditional Algorithms
    5.  Order of Deployment in the Namespace
    6.  Operational Considerations
      6.1.  Response Sizes and Transport
@@ -101,8 +103,10 @@ Table of Contents
    9.  References
      9.1.  Normative References
      9.2.  Informative References
-   Appendix A.  Summary of Phases
+   Appendix A.  Summary of the Plan
    Appendix B.  Relationship to Other Work
+   Appendix C.  Change History
+     C.1.  draft-jabley-dnsop-pq-dnssec-transition-01
    Acknowledgments
    Author's Address
 
@@ -156,11 +160,12 @@ Table of Contents
 
    This document describes a plan that accepts those constraints.  It
    assembles mechanisms that are specified, or proposed, in other
-   documents into a sequence of phases, each of which can be started
-   without waiting for every participant in the DNS to act, and each of
-   which leaves existing validators working as they do today.  For each
-   phase it describes what the phase requires and what it does, and does
-   not, provide.
+   documents into three parallel workstreams, each of which can be
+   started without waiting for the others or for every participant in
+   the DNS to act, and each of which leaves existing validators working
+   as they do today.  A final step, the retirement of traditional
+   algorithms, depends on their results.  For each part of the plan it
+   describes what is required and what is, and is not, provided.
 
 1.1.  Scope
 
@@ -218,15 +223,15 @@ Table of Contents
 
    No new signalling:  The plan consists of actions taken separately by
       operators of recursive resolvers, operators of authoritative
-      servers, and registry operators.  No phase depends on any new
+      servers, and registry operators.  No part of it depends on any new
       signalling between them, in the DNS protocol or elsewhere, so no
       party has to wait for another to deploy a new mechanism before
       acting.  This distinguishes the plan from approaches, for example
       to reducing the number of signatures in responses, that depend on
       validators signalling the algorithms they support [RFC6975].
 
-   No flag day:  Each phase can be undertaken by the participants it
-      concerns (registries, zone operators, authoritative server
+   No flag day:  Each workstream can be undertaken by the participants
+      it concerns (registries, zone operators, authoritative server
       operators, resolver operators and implementers) independently, and
       at their own pace.
 
@@ -234,7 +239,7 @@ Table of Contents
       algorithms, or that do not choose to rely on them, continue to
       validate every zone exactly as they do today, with the same
       results.  No zone becomes bogus or insecure for such a validator
-      as a side effect of the plan, until the final phase.
+      as a side effect of the plan, until the final step.
 
    Protection for those who want it:  A resolver operator that wants
       protection against a quantum-capable attacker, and is prepared to
@@ -251,22 +256,56 @@ Table of Contents
       support for older resolvers, not as the path on which the
       transition depends (Section 6.1).
 
-   Algorithm neutrality:  No phase depends on a particular post-quantum
-      algorithm (Section 1.1).
+   Algorithm neutrality:  No part of the plan depends on a particular
+      post-quantum algorithm (Section 1.1).
 
-4.  Phases of the Transition
+4.  Workstreams of the Transition
 
-   The phases below are described in the order in which they are
-   expected to begin.  They overlap: later phases can start for some
-   zones and resolvers while earlier phases are still under way
-   elsewhere.  Only the last phase depends on the others being
-   substantially complete.
+   The plan has three workstreams, which can proceed in parallel, and a
+   final step.  Each workstream is named for the participants who
+   principally have to act in it:
 
-   Before any of them, a post-quantum algorithm needs a codepoint in
+   Registry workstream:  Registries and registrars accept DS records for
+      new algorithms.
+
+   Authoritative workstream:  Operators of zones and of authoritative
+      servers sign with both kinds of algorithm, and choose which
+      signatures to send.
+
+   Resolver workstream:  Operators of validating resolvers choose to
+      require post-quantum signatures.
+
+   None is a prerequisite for starting another:
+
+   *  Registries and registrars can accept DS records for new algorithms
+      (Section 4.1) before any zone is signed with them.
+
+   *  Any zone can be signed with a post-quantum algorithm, and any
+      authoritative server can be made ready to omit signatures, at any
+      time and in any order (Section 4.2).  This includes the root zone
+      and its servers.  A zone's parent has to accept a post-quantum DS
+      record before that record can be published, but not before the
+      zone is signed.  The root zone has no parent, and does not depend
+      on the registry workstream at all.
+
+   *  Validators can apply the policy in Section 4.3 before any post-
+      quantum signatures are published.  The policy has no effect on a
+      zone until the zone's DS RRSet or trust anchor includes a post-
+      quantum algorithm, and takes effect for that zone when it does.
+
+   What does depend on all of them is the result.  A name is protected
+   only when the DS records in its chain of trust have been accepted and
+   published, the zones in that chain have been signed, and the
+   validator concerned applies the policy.  Working on all three at once
+   is the quickest way to reach that point.  Only the final step, the
+   retirement of traditional algorithms (Section 4.4), depends on the
+   workstreams being substantially complete.
+
+   Whichever comes first, a post-quantum algorithm needs a codepoint in
    [DNSKEY-IANA], and implementations in signing software and in at
    least some validators.  That work is outside this plan.
 
-4.1.  Phase 1: Registries Accept New Algorithms
+4.1.  Registry Workstream: Accepting New Algorithms
 
    Action:  Registries and registrars accept DS records for post-quantum
       algorithms through the Extensible Provisioning Protocol (EPP)
@@ -298,12 +337,13 @@ Table of Contents
    EPP DS data interface, as described in Section 5.5.2 of
    [I-D.jabley-regext-allowable-dnssec-parameters].
 
-   What it provides:  The ability for any zone to take part in the later
-      phases, without negotiating with each registry separately.
+   What it provides:  The ability for any zone to complete the other
+      parts of the plan, without negotiating with each registry
+      separately.
 
    What it does not provide:  Any protection, by itself.
 
-4.2.  Phase 2: Dual Signing with Selective Inclusion
+4.2.  Authoritative Workstream: Dual Signing with Selective Inclusion
 
    Action:  Zone operators add a post-quantum algorithm to their zones
       alongside the traditional algorithm, and publish DS records for
@@ -327,9 +367,9 @@ Table of Contents
    authoritative server to omit signatures from UDP responses, provided
    that each RRSet keeps a signature from an algorithm that every
    conforming validator implements and that appears in the zone's DS
-   RRSet.  In this phase that means the post-quantum signatures can be
-   omitted and the traditional ones cannot.  Responses sent over a
-   stream transport always carry every signature.
+   RRSet.  During dual signing that means the post-quantum signatures
+   can be omitted and the traditional ones cannot.  Responses sent over
+   a stream transport always carry every signature.
 
    The parent zones matter as much as the children.  A DS RRSet is
    signed by the parent, so a child's post-quantum DS record is only as
@@ -351,7 +391,7 @@ Table of Contents
       authoritative server following [I-D.jabley-dnsop-selective-rrsig]
       might do anyway.
 
-4.3.  Phase 3: Validators Opt In to Post-Quantum Protection
+4.3.  Resolver Workstream: Opting In to Post-Quantum Protection
 
    Action:  Resolver operators who want protection against a quantum-
       capable attacker enable a local validation policy that requires a
@@ -406,12 +446,12 @@ Table of Contents
       attacker able to forge its signatures can forge a DS RRSet for the
       zone below that omits the post-quantum algorithm, and the policy
       never applies.  While the root zone and a top-level domain are
-      signed only with traditional algorithms, this phase protects
+      signed only with traditional algorithms, this workstream protects
       nothing beneath them, however carefully the zones below are
       signed.  Nor does it protect clients of resolvers that do not
       apply the policy.
 
-4.4.  Phase 4: Retirement of Traditional Algorithms
+4.4.  Final Step: Retirement of Traditional Algorithms
 
    Action:  Zone operators remove traditional algorithms from their DS
       RRSets and then from their zones, completing the algorithm
@@ -421,15 +461,15 @@ Table of Contents
    validator that supports one of them gets post-quantum protection for
    the zone, whether or not it applies the policy in Section 4.3, and
    the downgrade described in Section 4.2 is no longer possible.
-   Responses become smaller than in the dual-signed phases, though
+   Responses become smaller than in the dual-signed period, though
    larger than today's, and many will not fit in UDP; resolvers that
    cannot use a stream transport for them will not get them
    (Section 6.1).
 
    The cost is borne by validators that do not support any of the
    remaining algorithms, which will treat the zone as unsigned
-   (Section 5.2 of [RFC4035]).  This phase is therefore appropriate for
-   a zone only when that cost is acceptable to its operator, which in
+   (Section 5.2 of [RFC4035]).  This step is therefore appropriate for a
+   zone only when that cost is acceptable to its operator, which in
    practice means when support for the post-quantum algorithm among
    validators is comparable to support for the traditional algorithm it
    replaces.  Such support is slow to arrive: in 2026, 85% of validating
@@ -460,7 +500,7 @@ Table of Contents
 
 5.  Order of Deployment in the Namespace
 
-   Deployment experience, and the phases that provide it, can start
+   Deployment experience, and the workstreams that provide it, can start
    anywhere in the namespace.  Protection cannot.  A validator's post-
    quantum protection for a name depends on every zone between its trust
    anchor and that name, and so it arrives from the top down.
@@ -479,11 +519,11 @@ Table of Contents
    The participants whose actions unlock protection for the most names
    are therefore the root zone operators and the operators of top-level
    domains, and the most useful early deployments of Section 4.2 are in
-   those zones.  Phase 1 matters to them too: a top-level domain
-   registry that cannot publish a DS record for a post-quantum algorithm
-   in its own zone cannot pass protection on to its children, and one
-   that cannot accept such records from its registrars has nothing to
-   pass on.
+   those zones.  The registry workstream matters to them too: a top-
+   level domain registry that cannot publish a DS record for a post-
+   quantum algorithm in its own zone cannot pass protection on to its
+   children, and one that cannot accept such records from its registrars
+   has nothing to pass on.
 
    This ordering does not mean that zones lower in the tree have to
    wait.  Zone operators that start Section 4.2 early accumulate
@@ -524,7 +564,7 @@ Table of Contents
    independently [RFC8901], every provider needs to support the post-
    quantum algorithm before it can be added to the zone.  Where signing
    is outsourced, the zone operator may not be able to choose when its
-   zone enters Section 4.2.
+   zone is dual-signed as in Section 4.2.
 
 6.3.  Validator Configuration Options
 
@@ -558,21 +598,24 @@ Table of Contents
 
 7.  Security Considerations
 
-   The protection that each phase provides is described in Section 4.
-   In summary:
+   The protection that each part of the plan provides is described in
+   Section 4.  In summary:
 
-   *  Phases 1 and 2 provide no protection against a quantum-capable
-      attacker.  Their value is in preparing for phases 3 and 4.
+   *  The registry and authoritative workstreams provide no protection
+      by themselves against a quantum-capable attacker.  Their value is
+      in making the resolver workstream effective and the final step
+      possible.
 
-   *  Phase 3 protects only clients of validators that apply the policy
-      in [I-D.jabley-dnsop-local-signing-algorithm-policy], and only for
+   *  The resolver workstream protects only clients of validators that
+      apply the policy in
+      [I-D.jabley-dnsop-local-signing-algorithm-policy], and only for
       names with a post-quantum chain of trust.  While the zones above a
       name, including the root zone, are signed only with traditional
       algorithms, it protects nothing below them.
 
-   *  Phase 4 removes the downgrade for every validator that supports
-      the remaining algorithm, at the cost of leaving validators that do
-      not support it without validation for the zone.
+   *  The final step removes the downgrade for every validator that
+      supports the remaining algorithm, at the cost of leaving
+      validators that do not support it without validation for the zone.
 
    The policy in Section 4.3 protects only because it is keyed on the
    authenticated DS RRSet or trust anchor; a policy triggered by the
@@ -683,11 +726,12 @@ Table of Contents
               draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07>.
 
    [I-D.westerbaan-dnssec-mldsa]
-              Westerbaan, B. and S. Schmieg, "Module-Lattice Digital
-              Signature Algorithm for DNSSEC", Work in Progress,
-              Internet-Draft, draft-westerbaan-dnssec-mldsa-04, 11
-              August 2026, <https://datatracker.ietf.org/doc/html/draft-
-              westerbaan-dnssec-mldsa-04>.
+              Westerbaan, B., Schmieg, S., and P. E. Hoffman, "Module-
+              Lattice Digital Signature Algorithm for DNSSEC", Work in
+              Progress, Internet-Draft, draft-westerbaan-dnssec-mldsa-
+              05, 21 December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-westerbaan-
+              dnssec-mldsa-05>.
 
    [INFER]    Schmid, S., Schulmann, H., Vanerio, J., and M. Waidner,
               "Infer, Don't Negotiate: Unilateral ML-Based Cipher
@@ -800,31 +844,35 @@ Table of Contents
               <https://unbound.docs.nlnetlabs.nl/en/latest/manpages/
               unbound.conf.html>.
 
-Appendix A.  Summary of Phases
+Appendix A.  Summary of the Plan
 
-   +=======+=======================+=============+=====================+
-   | Phase | Action                | Who acts    | Protection          |
-   +=======+=======================+=============+=====================+
-   | 1     | Accept DS records for | Registries, | None                |
-   |       | new algorithms in EPP | registrars  |                     |
-   +-------+-----------------------+-------------+---------------------+
-   | 2     | Dual sign; omit PQ    | Zone and    | None                |
-   |       | signatures over UDP   | server      |                     |
-   |       | where needed          | operators   |                     |
-   +-------+-----------------------+-------------+---------------------+
-   | 3     | Require PQ signatures | Resolver    | Opted-in            |
-   |       | where the DS RRSet    | operators   | resolvers, names    |
-   |       | signals them; use     |             | with a PQ chain     |
-   |       | stream transports     |             | of trust            |
-   +-------+-----------------------+-------------+---------------------+
-   | 4     | Remove traditional    | Zone        | All validators      |
-   |       | algorithms from the   | operators   | that support the    |
-   |       | DS RRSet              |             | PQ algorithm;       |
-   |       |                       |             | others lose         |
-   |       |                       |             | validation          |
-   +-------+-----------------------+-------------+---------------------+
+   +===============+===================+=============+================+
+   | Workstream    | Action            | Who acts    | Protection     |
+   +===============+===================+=============+================+
+   | Registry      | Accept DS records | Registries, | None           |
+   |               | for new           | registrars  |                |
+   |               | algorithms in EPP |             |                |
+   +---------------+-------------------+-------------+----------------+
+   | Authoritative | Dual sign; omit   | Zone and    | None           |
+   |               | PQ signatures     | server      |                |
+   |               | over UDP where    | operators   |                |
+   |               | needed            |             |                |
+   +---------------+-------------------+-------------+----------------+
+   | Resolver      | Require PQ        | Resolver    | Opted-in       |
+   |               | signatures where  | operators   | resolvers,     |
+   |               | the DS RRSet      |             | names with a   |
+   |               | signals them; use |             | PQ chain of    |
+   |               | stream transports |             | trust          |
+   +---------------+-------------------+-------------+----------------+
+   | Final step    | Remove            | Zone        | All validators |
+   |               | traditional       | operators   | that support   |
+   |               | algorithms from   |             | the PQ         |
+   |               | the DS RRSet      |             | algorithm;     |
+   |               |                   |             | others lose    |
+   |               |                   |             | validation     |
+   +---------------+-------------------+-------------+----------------+
 
-                 Table 1: Summary of the transition phases
+            Table 1: Summary of the workstreams and final step
 
 Appendix B.  Relationship to Other Work
 
@@ -833,6 +881,20 @@ Appendix B.  Relationship to Other Work
    circumstances.  This plan does not depend on it: zones in Section 4.2
    are fully signed with every algorithm, and only the composition of
    UDP responses changes.
+
+Appendix C.  Change History
+
+   This section is intended to be removed before publication.
+
+C.1.  draft-jabley-dnsop-pq-dnssec-transition-01
+
+   Described the plan as three parallel workstreams, named for the
+   participants who principally have to act in them, and a final step,
+   instead of four numbered phases.  Explained why none of the
+   workstreams is a prerequisite for starting another, and that
+   protecting a particular name depends on all of them.  Spelled RRSet
+   consistently, and named the models used in the note on the use of AI
+   tools.  Added this change history.
 
 Acknowledgments
 

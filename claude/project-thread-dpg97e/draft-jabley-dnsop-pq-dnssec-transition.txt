@@ -105,6 +105,9 @@ Table of Contents
      9.2.  Informative References
    Appendix A.  Summary of the Plan
    Appendix B.  Relationship to Other Work
+   Appendix C.  Change History
+     C.1.  draft-jabley-dnsop-pq-dnssec-transition-00
+     C.2.  draft-jabley-dnsop-pq-dnssec-transition-01
    Acknowledgments
    Author's Address
 
@@ -879,6 +882,24 @@ Appendix B.  Relationship to Other Work
    circumstances.  This plan does not depend on it: zones in Section 4.2
    are fully signed with every algorithm, and only the composition of
    UDP responses changes.
+
+Appendix C.  Change History
+
+   This section is intended to be removed before publication.
+
+C.1.  draft-jabley-dnsop-pq-dnssec-transition-00
+
+   Initial draft circulated for comment.
+
+C.2.  draft-jabley-dnsop-pq-dnssec-transition-01
+
+   Described the plan as three parallel workstreams, named for the
+   participants who principally have to act in them, and a final step,
+   instead of four numbered phases.  Explained why none of the
+   workstreams is a prerequisite for starting another, and that
+   protecting a particular name depends on all of them.  Spelled RRSet
+   consistently, and named the models used in the note on the use of AI
+   tools.  Added this change history.
 
 Acknowledgments
 

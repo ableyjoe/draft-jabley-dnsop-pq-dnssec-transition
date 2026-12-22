@@ -74,7 +74,7 @@ informative:
       organization: Cloudflare
     date: 2026
     seriesinfo:
-      Internet-Draft: draft-jabley-dnsop-selective-rrsig-00
+      Internet-Draft: draft-jabley-dnsop-selective-rrsig-01
     refcontent: Work in Progress
   I-D.jabley-dnsop-local-signing-algorithm-policy:
     title: "Supporting Post-Quantum Algorithms in DNSSEC with Local Resolver Policy"
@@ -83,27 +83,29 @@ informative:
       organization: Cloudflare
     date: 2026
     seriesinfo:
-      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-01
+      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-02
     refcontent: Work in Progress
 
 --- abstract
 
-The cryptographic algorithms in common use with DNSSEC are expected
-to be vulnerable to a cryptographically relevant quantum computer.
+The cryptographic algorithms in common use with DNSSEC are expected to
+be vulnerable to a cryptographically relevant quantum computer.
 Post-quantum signature algorithms have been assigned codepoints for
 use with DNSSEC, but they have much larger keys or signatures, are not
 widely supported by validators, and cannot simply replace the
 algorithms in use today without leaving most validators unable to
-authenticate anything. This document describes a pragmatic,
-incremental plan for moving DNSSEC to post-quantum algorithms using
-mechanisms that exist or are being proposed separately: acceptance of
-new algorithms by registries, dual signing with selective inclusion
-of signatures in responses, an opt-in validation policy for resolvers
-that want post-quantum protection, and the eventual retirement of
-traditional algorithms. The first three are workstreams that can
-proceed in parallel. It is candid about what each part does and
-does not protect against. The plan does not choose a post-quantum
-algorithm.
+authenticate anything.
+
+This document describes a pragmatic, incremental plan for moving
+DNSSEC to post-quantum algorithms using mechanisms that exist or are
+being proposed separately: acceptance of new algorithms by registries,
+dual signing with selective inclusion of signatures in responses, an
+opt-in validation policy for resolvers that want post-quantum
+protection, and the eventual retirement of traditional algorithms. The
+first three are workstreams that can proceed in parallel.
+
+This document is open about what each part does and does not protect
+against. The plan does not choose a post-quantum algorithm.
 
 --- middle
 
@@ -697,6 +699,9 @@ particular name depends on all of them.
 
 Spelled RRSet consistently, named the models used in the note on the
 use of AI tools, and added this change history.
+
+Split the abstract into paragraphs. Updated the references to
+companion drafts.
 
 
 # Acknowledgments

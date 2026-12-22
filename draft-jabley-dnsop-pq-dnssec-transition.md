@@ -83,7 +83,7 @@ informative:
       organization: Cloudflare
     date: 2026
     seriesinfo:
-      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-01
+      Internet-Draft: draft-jabley-dnsop-local-signing-algorithm-policy-02
     refcontent: Work in Progress
 
 --- abstract

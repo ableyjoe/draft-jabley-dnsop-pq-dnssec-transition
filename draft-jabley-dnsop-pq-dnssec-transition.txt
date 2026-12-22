@@ -19,16 +19,19 @@ Abstract
    use with DNSSEC, but they have much larger keys or signatures, are
    not widely supported by validators, and cannot simply replace the
    algorithms in use today without leaving most validators unable to
-   authenticate anything.  This document describes a pragmatic,
-   incremental plan for moving DNSSEC to post-quantum algorithms using
-   mechanisms that exist or are being proposed separately: acceptance of
-   new algorithms by registries, dual signing with selective inclusion
-   of signatures in responses, an opt-in validation policy for resolvers
-   that want post-quantum protection, and the eventual retirement of
-   traditional algorithms.  The first three are workstreams that can
-   proceed in parallel.  It is candid about what each part does and does
-   not protect against.  The plan does not choose a post-quantum
-   algorithm.
+   authenticate anything.
+
+   This document describes a pragmatic, incremental plan for moving
+   DNSSEC to post-quantum algorithms using mechanisms that exist or are
+   being proposed separately: acceptance of new algorithms by
+   registries, dual signing with selective inclusion of signatures in
+   responses, an opt-in validation policy for resolvers that want post-
+   quantum protection, and the eventual retirement of traditional
+   algorithms.  The first three are workstreams that can proceed in
+   parallel.
+
+   This document is open about what each part does and does not protect
+   against.  The plan does not choose a post-quantum algorithm.
 
 About This Document
 
@@ -700,15 +703,15 @@ Table of Contents
               Abley, J., "Supporting Post-Quantum Algorithms in DNSSEC
               with Local Resolver Policy", Work in Progress, Internet-
               Draft, draft-jabley-dnsop-local-signing-algorithm-policy-
-              01, 2026, <https://datatracker.ietf.org/doc/html/draft-
-              jabley-dnsop-local-signing-algorithm-policy-01>.
+              02, 2026, <https://datatracker.ietf.org/doc/html/draft-
+              jabley-dnsop-local-signing-algorithm-policy-02>.
 
    [I-D.jabley-dnsop-selective-rrsig]
               Abley, J., "Selective Inclusion of DNSSEC Signatures in
               Authoritative Responses", Work in Progress, Internet-
-              Draft, draft-jabley-dnsop-selective-rrsig-00, 2026,
+              Draft, draft-jabley-dnsop-selective-rrsig-01, 2026,
               <https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-
-              selective-rrsig-00>.
+              selective-rrsig-01>.
 
    [I-D.jabley-regext-allowable-dnssec-parameters]
               Abley, J., "Acceptance of DNSSEC Parameters in EPP", Work
@@ -896,6 +899,9 @@ C.1.  draft-jabley-dnsop-pq-dnssec-transition-01
 
    Spelled RRSet consistently, named the models used in the note on the
    use of AI tools, and added this change history.
+
+   Split the abstract into paragraphs.  Updated the references to
+   companion drafts.
 
 Acknowledgments
 
